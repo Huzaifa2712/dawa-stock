@@ -1,5 +1,9 @@
 name: Build Android test APK
 
+concurrency:
+  group: dawa-stock-android-apk
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
@@ -42,7 +46,20 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          # Maven Central can temporarily return HTTP 429 (rate limited).
+          # Retry the dependency resolution/build with increasing delays.
+          for attempt in 1 2 3 4; do
+            if ./gradlew assembleDebug --no-daemon --max-workers=2; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 4 ]; then
+              echo "Gradle build failed after 4 attempts."
+              exit 1
+            fi
+            delay=$((attempt * 30))
+            echo "Build attempt $attempt failed; retrying in $delay seconds..."
+            sleep "$delay"
+          done
 
       - name: Upload test APK
         uses: actions/upload-artifact@v4
