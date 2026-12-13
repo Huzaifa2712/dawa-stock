@@ -190,7 +190,10 @@ Rules: never guess a missing name, quantity or expiry; if change_tablets needs a
 const PROBLEM={not_granted:'AI permission was not allowed. You can still add and edit by hand.',rate_limited:'AI limit reached. Try again later, or edit by hand.',session_expired:'Please sign in to Claude again.'};
 async function run(command){
   if(busy||!command)return;
-  if(!sample){say('The AI assistant is not available here. Open this page while signed in to Claude, or edit by hand.');return}
+  if(/^(search for|find|show|show me|look for|all|everything|clear search|expired|expiring|out of stock|low stock)\\b/i.test(command.trim())||/^(search|find)\\s/i.test(command.trim())){
+    localVoiceCommand(command);$('text').value='';return;
+  }
+  if(!sample){say('Offline mode supports medicine search and basic stock filters. For full AI stock commands, connect to the internet and open this page in Claude.');return}
   busy=true;$('send').disabled=$('mic').disabled=true;
   $('heard').textContent='You said: '+command;$('reply').hidden=false;$('reply').textContent='Thinking...';$('confirm').hidden=true;pending=[];
   try{
@@ -242,7 +245,17 @@ function wireMic(d){
   });
 }
 $('mic').onclick=()=>{
-  if(!dictation){say(NOMIC);$('text').focus();return}
+  if(!dictation){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){say(NOMIC);$('text').focus();return}
+    const rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=1;
+    $('mic').disabled=true;$('heard').textContent='Listening…';
+    rec.onresult=e=>{const heard=e.results?.[0]?.[0]?.transcript||'';$('heard').textContent='You said: '+heard;run(heard)};
+    rec.onerror=()=>{$('heard').textContent='Voice recognition unavailable. Try typing.'};
+    rec.onend=()=>{$('mic').disabled=false};
+    try{rec.start()}catch(e){$('mic').disabled=false;$('heard').textContent='Could not start voice recognition.'}
+    return;
+  }
   if(dictation.active()){dictation.stop().catch(()=>{});return}
   try{speechSynthesis.cancel()}catch(e){}
   said='';
