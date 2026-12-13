@@ -11,9 +11,9 @@
 :root[data-theme="dark"]{--bg:#0e1715;--card:#17231f;--fg:#e8f1ee;--muted:#9db2ac;--accent:#4dc4b2;--on:#06201c;--soft:#1f3a34;--line:#33463f;--ok:#7bce7f;--warn:#ffab4d;--bad:#ff7b72;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.45 system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-main{max-width:460px;margin:0 auto;padding-block:18px}
-h1{color:var(--accent);text-align:center;font-size:28px;margin:0 0 18px}
-.card{background:var(--card);border-radius:12px;border-left:6px solid var(--ok);padding:14px;margin-bottom:10px}
+main{max-width:560px;margin:0 auto;padding-block:22px 32px}
+h1{color:var(--accent);text-align:left;font-size:27px;letter-spacing:-.5px;margin:0 0 18px}
+.card{background:var(--card);border-radius:16px;border-left:5px solid var(--ok);padding:16px;margin-bottom:12px;box-shadow:0 2px 10px #0000000a}
 .card h2{margin:0;font-size:21px;overflow-wrap:anywhere}
 .row{display:flex;align-items:center;gap:8px;margin-top:8px}
 .row b{min-width:96px;text-align:center}
@@ -34,11 +34,11 @@ input,select{font:inherit;width:100%;padding:13px;border-radius:10px;border:1px 
 .agent form button{width:auto;padding:0 16px}
 #heard,#reply{margin:10px 0 0;overflow-wrap:anywhere}
 #confirm,#undo{margin-top:10px}
-button:disabled{opacity:.6}
-.item{background:var(--card);border-radius:10px;margin-bottom:6px;overflow:hidden}
-.item button.head{display:flex;align-items:center;gap:8px;text-align:left;margin:0;padding:12px 14px;border:0;border-radius:0;background:var(--in);color:#fff}
-.item.out button.head{background:var(--out)}
-.item.exp button.head{background:var(--expired)}
+button:disabled{opacity:.6}\n.searchbox{display:flex;gap:8px;margin:0 0 14px}\n.searchbox input{min-width:0;flex:1;border-radius:14px}\n.searchbox button{width:auto;white-space:nowrap;margin:0;padding:10px 14px}\n.hint{font-size:13px;color:var(--muted);margin:-5px 0 12px}\n#searchStatus{font-size:13px;color:var(--muted);margin:0 0 10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:13px;margin-bottom:9px;overflow:hidden}
+.item button.head{display:flex;align-items:center;gap:8px;text-align:left;margin:0;padding:14px;border:0;border-radius:0;background:var(--card);color:var(--fg)}
+.item.out button.head{background:var(--card);color:var(--bad)}
+.item.exp button.head{background:var(--card);color:var(--warn)}
 .nm{flex:1;min-width:0;overflow-wrap:anywhere;font-size:18px}
 .head small{font-weight:600;font-size:13px;text-align:right}
 .detail{padding:4px 12px 8px}
@@ -48,8 +48,8 @@ button:disabled{opacity:.6}
 <main>
 <section id="home">
   <h1>My Medicine Stock</h1>
-  <div class="agent" hidden>
-    <button type="button" id="mic">🎤 Tap and speak</button>
+  <div class="searchbox"><input id="stockSearch" type="search" placeholder="Search medicines (even with typos)..." autocomplete="off" aria-label="Search medicines"><button type="button" class="alt" id="voiceSearch" aria-label="Search by voice">🎤</button></div>\n  <p class="hint">Search by medicine name, expiry or stock status.</p><p id="searchStatus" aria-live="polite"></p>\n  <div class="agent">
+    <button type="button" id="mic">🎤 Voice assistant</button>\n    <p class="hint">Quick stock searches work locally. Full AI conversation needs an internet connection.</p>
     <form id="cmd"><input id="text" aria-label="Command" placeholder="or type a command" autocomplete="off"><button id="send">Send</button></form>
     <p class="muted" id="heard">Try: "I used 2 tablets of Brufen"</p>
     <p id="reply" aria-live="polite" hidden></p>
@@ -78,7 +78,7 @@ button:disabled{opacity:.6}
 <script>
 const KEY='dawa_stock_v1', M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const $=id=>document.getElementById(id);
-let openId=null, list=[], confirmId=null, before=null, pending=[], history=[], busy=false, sample=null, dictation=null;
+let openId=null, list=[], confirmId=null, before=null, pending=[], history=[], busy=false, sample=null, dictation=null, searchTerm='';
 try{list=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(list));return true}catch(e){return false}};
 const days=m=>{const n=new Date();return Math.round((new Date(m.year,m.month+1,0)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
@@ -104,10 +104,19 @@ function suggestion(name){
   const best=all.map(x=>[distance(n,x.toLowerCase()),x]).sort((p,q)=>p[0]-q[0])[0];
   return best[0]<=(n.length>=7?2:1)?best[1]:null;
 }
+function searchMatches(m,q){
+  if(!q)return true;
+  const fields=[m.name,days(m)<0?'expired':days(m)<=60?'expiring soon':'in date',m.qty?'in stock':'out of stock',String(m.qty),String(m.loose||0),M[m.month],String(m.year)];
+  return fields.some(v=>{const t=String(v).toLowerCase();if(t.includes(q))return true;
+    return t.split(/\\s+/).some(w=>w.length>=3&&distance(q,w)<=Math.max(1,Math.floor(q.length/4)))});
+}
 function render(){
   const box=$('list');box.textContent='';
-  if(!list.length){box.append(el('p','No medicines yet. Speak a command or tap "Add medicine".','muted'));return}
-  [...list].sort((a,b)=>a.name.localeCompare(b.name)).forEach(m=>{
+  if(!list.length){box.append(el('p','No medicines yet. Speak a command or tap "Add medicine".','muted'));$('searchStatus').textContent='';return}
+  const shown=[...list].filter(m=>searchMatches(m,searchTerm)).sort((a,b)=>a.name.localeCompare(b.name));
+  $('searchStatus').textContent=searchTerm?shown.length+' of '+list.length+' medicines found':list.length+' medicines';
+  if(!shown.length){box.append(el('p','No match found. Try a shorter or differently spelled name.','muted'));return}
+  shown.forEach(m=>{
     const d=days(m), c=d<0?'var(--bad)':d<=60?'var(--warn)':'var(--ok)';
     const out=!m.qty&&!m.loose, open=openId===m.id;
     const item=el('div',null,'item '+(out?'out':d<0?'exp':'in'));
@@ -194,6 +203,31 @@ async function run(command){
   busy=false;$('send').disabled=$('mic').disabled=false;
 }
 
+function localVoiceCommand(raw){
+  const q=raw.toLowerCase().trim().replace(/^(search for|find|show me|show|look for)\\s+/,'');
+  if(!q)return false;
+  if(/^(all|everything|clear search)$/.test(q)){$('stockSearch').value='';searchTerm='';render();say('Showing all medicines.');return true}
+  if(/\\b(expired|expiry|expiring|out of stock|low stock)\\b/.test(q)){
+    const key=/expired/.test(q)?'expired':/expir/.test(q)?'expiring':/out of stock/.test(q)?'out of stock':'low stock';
+    searchTerm=key;$('stockSearch').value=key;render();say('Showing '+key+' medicines.');return true;
+  }
+  searchTerm=q;$('stockSearch').value=q;render();
+  const hits=list.filter(m=>searchMatches(m,q));
+  say(hits.length?'Found '+hits.length+' matching medicine'+(hits.length===1?'':'s')+'.':'No matching medicine found.');
+  return true;
+}
+$('stockSearch').addEventListener('input',()=>{searchTerm=$('stockSearch').value.trim().toLowerCase();render()});
+function startVoiceSearch(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){say('Voice search is not supported by this browser. You can type in the search box.');return}
+  const rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.maxAlternatives=1;
+  $('voiceSearch').disabled=true;$('searchStatus').textContent='Listening…';
+  rec.onresult=e=>{const heard=e.results?.[0]?.[0]?.transcript||'';$('stockSearch').value=heard;localVoiceCommand(heard)};
+  rec.onerror=()=>{$('searchStatus').textContent='Voice recognition unavailable. Try typing.'};
+  rec.onend=()=>{$('voiceSearch').disabled=false;if(!$('searchStatus').textContent.startsWith('Voice recognition unavailable'))render()};
+  try{rec.start()}catch(e){$('voiceSearch').disabled=false;$('searchStatus').textContent='Could not start voice recognition.'}
+}
+$('voiceSearch').addEventListener('click',startVoiceSearch);
 let said='', timer=null, listening=false;
 const NOMIC='The mic button does not work inside the Claude app. Tap the box, speak with the mic on your keyboard, then press Send. For the mic button, open this page in Chrome.';
 function wireMic(d){
