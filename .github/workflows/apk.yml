@@ -87,7 +87,8 @@ jobs:
               @Override
               protected void onCreate(Bundle state) {
                   super.onCreate(state);
-                  web = new WebView(this);
+                  getWindow().setStatusBarColor(0xFF2E9B5E);
+              web = new WebView(this);
                   web.getSettings().setJavaScriptEnabled(true);
                   web.getSettings().setDomStorageEnabled(true);
                   web.addJavascriptInterface(new Bridge(), "Android");
@@ -96,6 +97,13 @@ jobs:
                   });
                   web.loadUrl("file:///android_asset/index.html");
                   setContentView(web);
+              }
+
+              @Override
+              public void onBackPressed() {
+                  web.evaluateJavascript("goBack()", handled -> {
+                      if (!"true".equals(handled)) finish();
+                  });
               }
 
               @Override
@@ -117,12 +125,12 @@ jobs:
 
               class Bridge {
                   @JavascriptInterface
-                  public void listen() {
+                  public void listen(final String lang) {
                       runOnUiThread(() -> {
                           tts.stop();
                           Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
                           i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-                          i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-IN");
+                          i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
                           i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak your command");
                           try {
                               startActivityForResult(i, 1);
@@ -133,7 +141,8 @@ jobs:
                   }
 
                   @JavascriptInterface
-                  public void speak(String text) {
+                  public void speak(String text, String lang) {
+                      tts.setLanguage(lang.equals("ur") ? new Locale("ur", "PK") : Locale.US);
                       tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "dawa");
                   }
 
