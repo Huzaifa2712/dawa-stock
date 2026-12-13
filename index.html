@@ -34,8 +34,18 @@ input,select{font:inherit;width:100%;padding:13px;border-radius:10px;border:1px 
 .agent form button{width:auto;padding:0 16px}
 #heard,#reply{margin:10px 0 0;overflow-wrap:anywhere}
 #confirm,#undo{margin-top:10px}
-button:disabled{opacity:.6}\n.searchbox{display:flex;gap:8px;margin:0 0 14px}\n.searchbox input{min-width:0;flex:1;border-radius:14px}\n.searchbox button{width:auto;white-space:nowrap;margin:0;padding:10px 14px}\n.hint{font-size:13px;color:var(--muted);margin:-5px 0 12px}\n#searchStatus{font-size:13px;color:var(--muted);margin:0 0 10px}
-.item{background:var(--card);border:1px solid var(--line);border-radius:13px;margin-bottom:9px;overflow:hidden}
+button:disabled{opacity:.6}
+.searchbox{display:flex;gap:8px;margin:0 0 14px}
+.searchbox input{min-width:0;flex:1;border-radius:14px}
+.searchbox button{width:auto;white-space:nowrap;margin:0;padding:10px 14px}
+.hint{font-size:13px;color:var(--muted);margin:-5px 0 12px}
+#searchStatus{font-size:13px;color:var(--muted);margin:0 0 10px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;margin-bottom:2px}.filters button{width:auto;white-space:nowrap;margin:0;padding:8px 13px;border-radius:999px;font-size:14px;background:var(--card);color:var(--fg);border:1px solid var(--line)}.filters button.active{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.item{background:var(--card);border:2px solid var(--line);border-radius:13px;margin-bottom:9px;overflow:hidden}
+.item.in{border-color:#1976d2}.item.exp{border-color:#ef8b22}.item.out{border-color:#d32f2f}
+.item.in button.head{background:#e8f2ff;color:#124d91}.item.exp button.head{background:#fff1df;color:#8a4300}.item.out button.head{background:#ffebee;color:#a31320}
+@media(prefers-color-scheme:dark){.item.in button.head{background:#142b43;color:#a9d2ff}.item.exp button.head{background:#3a2918;color:#ffd09a}.item.out button.head{background:#3a1c20;color:#ffb4bb}}
+.agent #mic{width:auto;min-width:54px;padding:10px 18px}.agent form{align-items:stretch}.agent form button{min-height:48px}.agent .hint{margin:10px 0}
 .item button.head{display:flex;align-items:center;gap:8px;text-align:left;margin:0;padding:14px;border:0;border-radius:0;background:var(--card);color:var(--fg)}
 .item.out button.head{background:var(--card);color:var(--bad)}
 .item.exp button.head{background:var(--card);color:var(--warn)}
@@ -48,8 +58,11 @@ button:disabled{opacity:.6}\n.searchbox{display:flex;gap:8px;margin:0 0 14px}\n.
 <main>
 <section id="home">
   <h1>My Medicine Stock</h1>
-  <div class="searchbox"><input id="stockSearch" type="search" placeholder="Search medicines (even with typos)..." autocomplete="off" aria-label="Search medicines"><button type="button" class="alt" id="voiceSearch" aria-label="Search by voice">🎤</button></div>\n  <p class="hint">Search by medicine name, expiry or stock status.</p><p id="searchStatus" aria-live="polite"></p>\n  <div class="agent">
-    <button type="button" id="mic">🎤 Voice assistant</button>\n    <p class="hint">Quick stock searches work locally. Full AI conversation needs an internet connection.</p>
+  <div class="searchbox"><input id="stockSearch" type="search" placeholder="Search medicines (even with typos)..." autocomplete="off" aria-label="Search medicines"><button type="button" class="alt" id="voiceSearch" aria-label="Search by voice">🎤</button></div>
+  <p class="hint">Search by medicine name, expiry or stock status.</p><div class="filters" id="filters" aria-label="Filter medicines"><button type="button" class="active" data-filter="all">All</button><button type="button" data-filter="in">In stock · Blue</button><button type="button" data-filter="expired">Expired · Orange</button><button type="button" data-filter="out">Out of stock · Red</button></div><p id="searchStatus" aria-live="polite"></p>
+  <div class="agent">
+    <button type="button" id="mic">🎤 Voice assistant</button>
+    <p class="hint">Quick stock searches work locally. Full AI conversation needs an internet connection.</p>
     <form id="cmd"><input id="text" aria-label="Command" placeholder="or type a command" autocomplete="off"><button id="send">Send</button></form>
     <p class="muted" id="heard">Try: "I used 2 tablets of Brufen"</p>
     <p id="reply" aria-live="polite" hidden></p>
@@ -78,7 +91,7 @@ button:disabled{opacity:.6}\n.searchbox{display:flex;gap:8px;margin:0 0 14px}\n.
 <script>
 const KEY='dawa_stock_v1', M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const $=id=>document.getElementById(id);
-let openId=null, list=[], confirmId=null, before=null, pending=[], history=[], busy=false, sample=null, dictation=null, searchTerm='';
+let openId=null, list=[], confirmId=null, before=null, pending=[], history=[], busy=false, sample=null, dictation=null, searchTerm='', statusFilter='all';
 try{list=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(list));return true}catch(e){return false}};
 const days=m=>{const n=new Date();return Math.round((new Date(m.year,m.month+1,0)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
@@ -110,20 +123,22 @@ function searchMatches(m,q){
   return fields.some(v=>{const t=String(v).toLowerCase();if(t.includes(q))return true;
     return t.split(/\\s+/).some(w=>w.length>=3&&distance(q,w)<=Math.max(1,Math.floor(q.length/4)))});
 }
+function stockState(m){if(!m.qty&&!m.loose)return 'out';if(days(m)<0)return 'expired';return 'in'}
 function render(){
+  document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('active',b.dataset.filter===statusFilter));
   const box=$('list');box.textContent='';
   if(!list.length){box.append(el('p','No medicines yet. Speak a command or tap "Add medicine".','muted'));$('searchStatus').textContent='';return}
-  const shown=[...list].filter(m=>searchMatches(m,searchTerm)).sort((a,b)=>a.name.localeCompare(b.name));
+  const shown=[...list].filter(m=>searchMatches(m,searchTerm)&&(statusFilter==='all'||stockState(m)===statusFilter)).sort((a,b)=>a.name.localeCompare(b.name));
   $('searchStatus').textContent=searchTerm?shown.length+' of '+list.length+' medicines found':list.length+' medicines';
   if(!shown.length){box.append(el('p','No match found. Try a shorter or differently spelled name.','muted'));return}
   shown.forEach(m=>{
-    const d=days(m), c=d<0?'var(--bad)':d<=60?'var(--warn)':'var(--ok)';
-    const out=!m.qty&&!m.loose, open=openId===m.id;
-    const item=el('div',null,'item '+(out?'out':d<0?'exp':'in'));
+    const d=days(m), state=stockState(m), c=state==='out'?'var(--bad)':state==='expired'?'var(--warn)':'var(--in)';
+    const out=state==='out', open=openId===m.id;
+    const item=el('div',null,'item '+(state==='expired'?'exp':state));
     const head=btn('',()=>{openId=open?null:m.id;confirmId=null;render();$('m-'+m.id).focus({preventScroll:true})},'head');
     head.id='m-'+m.id;head.setAttribute('aria-expanded',open);
     head.append(el('span',m.name,'nm'));
-    const tags=[out?'Out of stock':'',d<0?'Expired':d<=60?'Expiring soon':''].filter(Boolean).join(' · ');
+    const tags=state==='out'?'Out of stock':state==='expired'?'Expired':d<=60?'Expiring soon':'In stock';
     if(tags)head.append(el('small',tags));
     item.append(head);box.append(item);
     if(!open)return;
@@ -209,7 +224,7 @@ async function run(command){
 function localVoiceCommand(raw){
   const q=raw.toLowerCase().trim().replace(/^(search for|find|show me|show|look for)\\s+/,'');
   if(!q)return false;
-  if(/^(all|everything|clear search)$/.test(q)){$('stockSearch').value='';searchTerm='';render();say('Showing all medicines.');return true}
+  if(/^(all|everything|clear search)$/.test(q)){$('stockSearch').value='';searchTerm='';statusFilter='all';render();say('Showing all medicines.');return true}
   if(/\\b(expired|expiry|expiring|out of stock|low stock)\\b/.test(q)){
     const key=/expired/.test(q)?'expired':/expir/.test(q)?'expiring':/out of stock/.test(q)?'out of stock':'low stock';
     searchTerm=key;$('stockSearch').value=key;render();say('Showing '+key+' medicines.');return true;
@@ -220,6 +235,7 @@ function localVoiceCommand(raw){
   return true;
 }
 $('stockSearch').addEventListener('input',()=>{searchTerm=$('stockSearch').value.trim().toLowerCase();render()});
+$('filters').addEventListener('click',e=>{const b=e.target.closest('button[data-filter]');if(!b)return;statusFilter=b.dataset.filter;render()});
 function startVoiceSearch(){
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){say('Voice search is not supported by this browser. You can type in the search box.');return}
