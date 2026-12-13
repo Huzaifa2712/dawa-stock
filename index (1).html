@@ -1,0 +1,370 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dawa Stock</title>
+<style>
+:root{--g:#2e9b5e;--gd:#14784a;--bg:#f3f5f0;--fg:#14222e;--mu:#5d6b73;--card:#fff;--red:#b3261e;--blue:#1976d2;--orange:#d9730d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif;color-scheme:light}
+main{max-width:520px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--g);border-radius:999px;background:var(--card);color:var(--gd);font-weight:700;padding:12px 16px}
+button.fill{background:var(--g);color:#fff}
+button:disabled{opacity:.6}
+input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #cfd8d2;background:var(--card)}
+.hero{background:var(--g);color:#fff;padding:22px 18px 40px;border-radius:0 0 28px 28px}
+.hero h1{margin:0;font-size:22px}.hero p{margin:4px 0 0;font-size:14px}
+.hero select{width:auto;padding:4px 8px;margin-top:10px;color:var(--fg);font-size:13px}
+.pad{padding:0 16px}
+.search{display:flex;gap:8px;margin-top:-24px;background:var(--card);border-radius:14px;padding:6px;box-shadow:0 4px 14px #0002}
+.search input{border:0;min-width:0;flex:1;padding:8px}
+.search button{border:0;padding:8px 12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tabs{margin:14px 0 8px}.tabs button{flex:1}
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.filters button{white-space:nowrap;padding:6px 12px;font-size:13px}
+.on{background:var(--g);color:#fff}
+h2{font-size:21px;margin:12px 0 10px}
+.card{background:var(--card);border-radius:16px;box-shadow:0 3px 12px #0001;margin-bottom:6px}
+.head{display:flex;gap:12px;align-items:center;width:100%;border:0;border-radius:16px;text-align:start;color:var(--fg);padding:14px}
+.ico{width:46px;height:46px;border-radius:50%;background:#e2f3e6;display:grid;place-items:center;font-size:22px;flex:none}
+.nm{flex:1;min-width:0;overflow-wrap:anywhere}.nm small{display:block;font-weight:400;color:var(--mu)}
+.badge{color:#fff;background:var(--g);border-radius:8px;padding:4px 8px;font-size:13px;align-self:flex-start}
+.in .badge{background:var(--blue)}.expired .badge{background:var(--orange)}.out .badge{background:var(--red)}
+.warn{color:var(--red);font-weight:600;font-size:14px;margin:0 4px 12px}
+.detail{padding:0 14px 14px}.detail .row{margin-top:8px}.detail b{min-width:110px;text-align:center}
+.round{width:44px;height:44px;padding:0;font-size:22px}
+.mic{width:76px;height:76px;font-size:32px;padding:0}
+.bar{position:sticky;bottom:0;background:var(--bg);display:flex;justify-content:space-around;align-items:center;padding:10px 16px}
+.bar div{text-align:center;font-size:13px;color:var(--gd);font-weight:700}
+.top{display:flex;align-items:center;gap:10px;padding:14px 16px}.top h1{flex:1;margin:0;font-size:20px;text-align:center}
+.top button{border:0;background:none;font-size:24px;padding:4px 10px}
+label{display:block;font-weight:600;margin:12px 0 5px}
+.photo{border:3px dashed var(--g);border-radius:18px;height:190px;display:grid;place-items:center;text-align:center;font-size:54px;background:#e9ede9}
+.photo small{display:block;font-size:13px;color:var(--mu)}
+.center{text-align:center}
+.big{font-size:30px;font-weight:800;line-height:1.25;margin:18px 0;overflow-wrap:anywhere}
+.mu{color:var(--mu);font-size:14px}
+.err{color:var(--red)}
+details{background:var(--card);border-radius:12px;padding:12px;margin:16px 0}
+.hero{display:flex;align-items:center;gap:8px;padding:20px 16px 44px}.hero h1{flex:1;font-size:24px}.hero select{margin:0;border:0;background:#ffffff26;color:#fff}.hero option{color:#14222e}
+.hero button{background:#ffffff26;border:0;color:#fff;padding:8px}
+.search{align-items:center;padding:4px 6px 4px 14px;color:var(--mu)}.search input{font-size:17px;padding:12px 4px;color:var(--fg)}
+svg{vertical-align:middle;flex:none}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:1/1.1;min-width:0;padding:8px;border:0;border-radius:20px;background:var(--card);color:var(--fg);box-shadow:0 3px 12px #0001;font-size:14px;overflow-wrap:anywhere}
+.tile i{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;font:800 22px system-ui;background:var(--c);color:#fff}.tile small{font-weight:400;color:var(--mu);font-size:12px}
+.newsec{display:block;margin:22px auto;padding:12px 28px;border-style:dashed}
+#show{width:auto;margin:14px 0 10px;padding:8px 12px;font-size:14px}
+.card{margin-bottom:10px}.head{padding:14px}.badge{align-self:center;background:#e2f3e6;color:#14784a;font-size:14px}.in .badge{background:#e2f3e6;color:#14784a}.out .badge{background:#fde7e7;color:var(--red)}.expired .badge{background:#fdebd8;color:#8a4700}
+.nm small.soon{color:var(--red);font-weight:600}
+.bar{justify-content:center;gap:12px;background:linear-gradient(#f3f5f000,var(--bg) 30%)}.bar button{display:flex;align-items:center;justify-content:center;gap:8px;height:56px;flex:1}
+[hidden]{display:none!important}.photo{height:84px;font-size:28px}.bar button{white-space:nowrap}
+.lang{position:relative;width:46px;height:46px;border-radius:50%;background:#ffffff33;display:grid;place-items:center}.lang select{position:absolute;inset:0;opacity:0;padding:0}
+.grid{display:flex;flex-wrap:wrap;justify-content:center}.tile{width:calc((100% - 24px)/3)}
+.fab{position:fixed;bottom:20px;left:20px;width:64px;height:64px;padding:0;border-radius:50%;background:var(--g);color:#fff;border:0;font-size:30px;box-shadow:0 6px 16px #0004;z-index:5}
+.fab.ai{left:auto;right:20px;font-size:22px}#home{padding-bottom:104px}
+.top1{display:flex;align-items:center;padding-inline-end:10px;gap:6px}.top1 .head{flex:1;min-width:0}
+.mini{width:40px;height:40px;padding:0;flex:none;font-size:22px;border:0;background:#e2f3e6}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.chips button{padding:8px 12px;font-size:14px;border-style:dashed}
+.qty{display:flex;gap:8px}.qty input{text-align:center;font-size:20px;min-width:0}.qty button{width:56px;flex:none;padding:0;font-size:24px}
+</style>
+<main>
+<section id="home">
+  <div class="hero"><button id="up" hidden aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><h1 id="title"></h1><span class="lang"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select id="lang" aria-label="Language"><option value="1">Roman</option><option value="0">English</option><option value="2">اردو</option></select></span></div>
+  <div class="pad">
+    <div class="search"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" data-p="search" autocomplete="off"><button id="qMic" aria-label="Voice search"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+    <div class="grid" id="tiles"></div>
+    <button class="newsec" id="newSec">＋ <span data-t="newSec"></span></button>
+    <form id="secForm" class="row" hidden style="flex-wrap:nowrap"><input id="secName" data-p="secName" maxlength="20" style="min-width:0"><button class="fill" data-t="save"></button></form>
+    <select id="show"><option value="all" data-t="all"></option><option value="in" data-t="in"></option><option value="expired" data-t="expired"></option><option value="out" data-t="out"></option></select>
+    <div id="list"></div>
+  </div>
+  <button class="fab" id="toAdd" data-l="add">＋</button><button class="fab ai" id="toVoice" data-l="vcmd">AI</button>
+</section>
+<section id="add" hidden>
+  <div class="top"><button class="back" aria-label="Back">‹</button><h1 id="formTitle"></h1><button form="form" aria-label="Save">✓</button></div>
+  <div class="pad">
+    <form id="form" novalidate>
+      <label data-t="section"></label><select id="sec"></select>
+      <label data-t="name"></label><input id="name" autocomplete="off">
+      <button type="button" id="fix" hidden></button>
+      <label id="lQty"></label><div class="qty"><button type="button" data-d="-1">−</button><input id="qty" inputmode="numeric"><button type="button" data-d="1">+</button></div>
+      <details id="more"><summary data-t="more"></summary><label id="lLoose"></label><input id="loose" inputmode="numeric"><label id="lPer"></label><input id="per" inputmode="numeric"><label data-t="info"></label><input id="info" placeholder="500mg / 5 kg"></details>
+      <label data-t="expiry"></label><div class="row" style="flex-wrap:nowrap"><select id="month"></select><select id="year"></select></div>
+      <p class="err" id="err"></p>
+      <button class="fill" style="width:100%" data-t="save"></button>
+    </form>
+    <details><summary>📷 <span data-t="capture"></span></summary><div class="photo"><div>📦<small data-t="demo"></small></div></div>
+    <div class="row" style="margin-top:10px;justify-content:center"><button id="photo">📷 <span data-t="capture"></span></button><button class="fill" id="formVoice">🎤 <span data-t="startv"></span></button></div>
+    </details>
+    <p class="mu center" data-t="local"></p>
+  </div>
+</section>
+<section id="voice" hidden>
+  <div class="top"><button class="back" aria-label="Back">‹</button><h1 data-t="assist"></h1><button id="topMic" aria-label="Speak">🎤</button></div>
+  <div class="pad center">
+    <button class="fill mic" id="mic" style="width:120px;height:120px;font-size:52px">🎤</button>
+    <p class="mu" id="heard"></p>
+    <div class="big" id="reply" aria-live="polite"></div>
+    <div class="row" id="confirm" hidden style="justify-content:center"><button class="fill" id="yes">✓ <span data-t="yes"></span></button><button id="no">✕ <span data-t="no"></span></button></div>
+    <button id="undo" hidden data-t="undo"></button>
+    <form id="cmd" class="row" style="flex-wrap:nowrap;margin-top:14px"><input id="text" data-p="type" autocomplete="off" style="min-width:0"><button class="fill" id="send">➤</button></form>
+    <p class="mu" data-t="tip"></p>
+    <details id="setup"><summary data-t="setup"></summary><p class="mu" data-t="keyinfo"></p><input id="key" type="password" autocomplete="off" aria-label="API key"><div class="row" style="margin-top:8px"><button class="fill" id="saveKey" data-t="save"></button><button id="removeKey" data-t="remove"></button></div><p class="mu" id="keyState"></p></details>
+  </div>
+</section>
+</main>
+<script>
+/* [English, Roman Urdu, Urdu] */
+const T={
+app:['Stock Manager','Stock Manager','سٹاک مینیجر'],newSec:['New section','New section','نیا سیکشن'],secName:['Section name','Section ka naam','حصے کا نام'],items:['items','cheezein','چیزیں'],more:['More details','Mazeed tafseel','مزید تفصیل'],soon:['Use soon','Jaldi istemal karein','جلد استعمال کریں'],
+hello:['Assalam-o-Alaikum, Huzaifa','Assalam-o-Alaikum, Huzaifa','السلام علیکم، حذیفہ'],
+stockAt:['Saved on phone • Stock at','Phone mein save • Stock','فون میں محفوظ • سٹاک'],
+search:['Is it at home?','Ghar mein hai?','گھر میں ہے؟ تلاش کریں'],
+meds:['Meds','Meds','ادویات'],groc:['Groceries','Groceries','راشن'],
+medStock:['Medicine Stock','Medicine Stock','ادویات کا سٹاک'],grStock:['Grocery Stock','Ration Stock','راشن کا سٹاک'],
+all:['All','Sab','سب'],in:['At home','Ghar mein hai','گھر میں ہے'],expired:['Expired','Expire ho gaya','میعاد ختم'],out:['Finished','Khatam','ختم'],
+add:['Add item','Cheez likhein','چیز لکھیں'],vcmd:['AI Assistant','AI Assistant','اے آئی اسسٹنٹ'],
+strip:['strips','patte','پتے'],tab:['tablets','goliyan','گولیاں'],pack:['packs','packet','پیکٹ'],piece:['pieces','adad','عدد'],per:['in one','ek mein','ایک میں'],
+left:['left','baqi','باقی'],daysLeft:['days left','din baqi','دن باقی'],expiry:['Expiry','Expiry','میعاد'],
+edit:['Edit','Badlein','ترمیم'],del:['Delete','Delete','حذف'],
+empty:['Nothing here yet. Tap Add item.','Abhi khali hai. "Cheez likhein" dabayein.','ابھی خالی ہے۔'],none:['Not in your list. You can buy it.','List mein nahi. Khareed sakte hain.','فہرست میں نہیں۔ خرید سکتے ہیں۔'],
+addT:['Add item','Add karein','اندراج کریں'],editT:['Edit item','Badlein','ترمیم'],
+demo:['Demo: photo scan is not real yet','Demo: photo scan abhi asli nahi','ڈیمو: فوٹو سکین ابھی اصلی نہیں'],
+capture:['Capture Photo','Photo lo','تصویر لیں'],startv:['Start Voice','Bol kar batao','بول کر بتائیں'],
+section:['Section','Section','حصہ'],name:['Name','Naam','نام'],info:['Details (optional)','Tafseel (optional)','تفصیل (اختیاری)'],
+save:['Save','Save','محفوظ کریں'],local:['Saved locally on this phone','Phone mein hi save hota hai','فون میں ہی محفوظ'],
+assist:['Voice Assistant','Voice Assistant','وائس اسسٹنٹ'],
+ask:['What should I do?','Bolein, kya karun?','بتائیں، کیا کروں؟'],
+yes:['Yes','Haan','ہاں'],no:['No','Nahi','نہیں'],undo:['Undo last change','Wapas karein','واپس کریں'],type:['or type here','ya yahan likhein','یا یہاں لکھیں'],
+tip:['Tip: you can speak Urdu or English','Tip: Urdu ya English mein bol sakte hain','اردو یا انگلش میں بول سکتے ہیں'],
+setup:['AI setup','AI setup','اے آئی سیٹ اپ'],keyinfo:['Gemini or Claude API key. Saved only on this phone. AI needs internet.','Gemini ya Claude API key. Sirf is phone mein save hoti hai. AI ko internet chahiye.','Gemini یا Claude کی API key۔ صرف اس فون میں محفوظ۔ انٹرنیٹ ضروری ہے۔'],
+remove:['Remove key','Key hatayein','کی ہٹائیں'],saved:['A key is saved.','Key save hai.','کی محفوظ ہے۔'],nokey:['No key saved. Only search works.','Key nahi hai. Sirf search chalegi.','کی نہیں۔ صرف تلاش چلے گی۔'],
+isIt:['Is this {n}?','Kya ye {n} hai?','کیا یہ {n} ہے؟'],delQ:['Delete {n}?','{n} delete karein?','{n} حذف کریں؟'],
+found:['{n} found','{n} mile','{n} ملے'],think:['Thinking...','Soch raha hoon...','سوچ رہا ہوں...'],done:['Done','Ho gaya','ہو گیا'],
+fail:['Could not save.','Save nahi hua.','محفوظ نہیں ہوا۔'],part:['Could not do all of that. Check the list.','Sab nahi ho saka. List check karein.','سب نہیں ہو سکا۔ فہرست دیکھیں۔'],
+net:['No internet.','Internet nahi hai.','انٹرنیٹ نہیں ہے۔'],aiErr:['AI error. Check your key or try later.','AI error. Key check karein ya baad mein koshish karein.','اے آئی خرابی۔ کی چیک کریں۔'],
+noVoice:['Voice works only in the installed app.','Voice sirf installed app mein chalti hai.','آواز صرف ایپ میں چلتی ہے۔'],
+needName:['Enter the name.','Naam likhein.','نام لکھیں۔'],needQty:['Enter quantity as numbers.','Tadaad number mein likhein.','تعداد ہندسوں میں لکھیں۔'],
+meant:['Did you mean {n}?','Kya aap ka matlab {n} hai?','کیا آپ کا مطلب {n} ہے؟']};
+const KEY='dawa_stock_v1',KEYSLOT='dawa_ai_key',M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const $=id=>document.getElementById(id);
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+const DEF=[{id:'grocery'},{id:'medicine'}];
+let secs=DEF, L=+(get('dawa_lang')??1), list=[], sec=null, filter='all', openId=null, confirmId=null, before=null, onYes=null, onNo=null, history=[], busy=false, editing=null, voiceMode='cmd', screen='home';
+try{list=JSON.parse(get(KEY))||[]}catch(e){}
+list.forEach(m=>m.section=m.section||'medicine');
+try{secs=JSON.parse(get('dawa_sections'))||DEF}catch(e){}
+const secName=id=>id==='medicine'?t('meds'):id==='grocery'?t('groc'):(secs.find(x=>x.id===id)||{}).name||id;
+const t=(k,n)=>T[k][L].replace('{n}',n);
+const store=()=>put(KEY,JSON.stringify(list));
+const days=m=>{if(!m.year)return Infinity;const n=new Date();return Math.round((new Date(m.year,m.month+1,0)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
+const state=m=>!m.qty&&!m.loose?'out':days(m)<0?'expired':'in';
+const units=s=>s==='medicine'?[t('strip'),t('tab')]:[t('pack'),t('piece')];
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,fn,cls,label){const b=el('button',text,cls);b.type='button';b.onclick=fn;if(label)b.setAttribute('aria-label',label);return b}
+function distance(a,b){let row=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=row[0];row[0]=i;for(let j=1;j<=b.length;j++){const k=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=k}}return row[b.length]}
+const COMMON=['Panadol','Panadol Extra','Calpol','Brufen','Ponstan','Disprin','Augmentin','Amoxil','Flagyl','Ciproxin','Azomax','Risek','Nexum','Gaviscon','Motilium','Gravinate','Arinac','Rigix','Softin','Ventolin','Glucophage','Norvasc','Concor','Loprin','Lipiget','Surbex Z','Cac-1000 Plus','Paracetamol','Ibuprofen','Metformin','Omeprazole','Amlodipine','Cetirizine'];
+function suggestion(name){
+  const n=name.trim().toLowerCase(),all=[...list.map(m=>m.name),...($('sec').value==='medicine'?COMMON:[])];
+  if(n.length<4||all.some(x=>x.toLowerCase()===n))return null;
+  const b=all.map(x=>[distance(n,x.toLowerCase()),x]).sort((p,q)=>p[0]-q[0])[0];
+  return b&&b[0]<=(n.length>=7?2:1)?b[1]:null;
+}
+function searchMatches(m,q){
+  if(!q)return true;
+  const f=[m.name,m.info||'',days(m)<0?'expired':days(m)<=60?'expiring soon':'in date',m.qty||m.loose?'in stock':'out of stock',m.year?M[m.month]+' '+m.year:''];
+  return f.some(v=>{v=String(v).toLowerCase();return v.includes(q)||v.split(/\s+/).some(w=>w.length>=3&&q.length>=3&&distance(q,w)<=Math.max(1,Math.floor(q.length/4)))});
+}
+/* using single pieces opens a pack only when the pack size is known */
+function usePieces(m,d){let loose=(m.loose||0)+d,qty=m.qty;while(loose<0&&qty>0&&m.per){qty--;loose+=m.per}if(loose<0)return false;m.loose=loose;m.qty=qty;return true}
+function forget(){before=null;$('undo').hidden=true}
+const ICON={'medicine': '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.5 20.5 10-10a5 5 0 0 0-7-7l-10 10a5 5 0 0 0 7 7ZM8.5 8.5l7 7"/></svg>', 'grocery': '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18l-2 11H5L3 9ZM8 9l4-6 4 6"/></svg>'};
+const COLORS=['#2e9b5e','#1976d2','#d9730d','#8e44ad','#c2477f','#00838f'];
+function render(){
+  const q=$('q').value.trim().toLowerCase(),home=!sec;
+  $('title').textContent=home?t('app'):secName(sec);$('up').hidden=home;$('show').hidden=home;
+  $('tiles').hidden=$('newSec').hidden=!home||!!q;if(!home||q)$('secForm').hidden=true;
+  const tiles=$('tiles');tiles.textContent='';
+  secs.forEach((x,i)=>{const b=btn('',()=>{sec=x.id;filter='all';$('show').value='all';openId=null;render()},'tile'),ic=el('i');
+    ic.style.setProperty('--c',COLORS[i%6]);if(ICON[x.id])ic.innerHTML=ICON[x.id];else ic.textContent=secName(x.id)[0].toUpperCase();
+    b.append(ic,el('span',secName(x.id)),el('small',list.filter(m=>m.section===x.id).length+' '+t('items')));tiles.append(b)});
+  const box=$('list');box.textContent='';
+  if(home&&!q)return;
+  if(sec==='grocery'&&!q){
+    const need=['Mirch Powder','Sabit Mirch','Sabun','Toothpaste','Surf'].filter(n=>!list.some(m=>m.section==='grocery'&&m.name.toLowerCase()===n.toLowerCase()));
+    if(need.length){const c=el('div',null,'chips');need.forEach(n=>c.append(btn('+ '+n,()=>openForm(null,n))));box.append(c)}
+  }
+  const mine=list.filter(m=>home||m.section===sec);
+  const shown=mine.filter(m=>searchMatches(m,q)&&(home||filter==='all'||state(m)===filter)).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!shown.length)return box.append(el('p',t(q||mine.length?'none':'empty'),'mu center'));
+  for(const m of shown){
+    const [U,u]=units(m.section),d=days(m),st=state(m),open=openId===m.id;
+    const card=el('div',null,'card '+st);
+    const head=btn('',()=>{openId=open?null:m.id;confirmId=null;render()},'head');head.setAttribute('aria-expanded',open);
+    const nm=el('span',m.name,'nm'),sub=[home?secName(m.section):'',m.info,d>=0&&d<=60&&st!=='out'?t('soon'):''].filter(Boolean).join(' • ');
+    if(sub)nm.append(el('small',sub,d>=0&&d<=60?'soon':''));
+    head.append(nm,el('span',st==='out'?t('out'):st==='expired'?t('expired'):(m.qty?m.qty+' '+U:m.loose+' '+u),'badge'));
+    const step=(d,sign)=>btn(sign,()=>{if(m.qty+d<0)return;m.qty+=d;forget();store();render()},'mini',sign+' '+m.name);
+    const top=el('div',null,'top1');top.append(head,step(-1,'−'),step(1,'+'));card.append(top);
+    if(open){
+      const det=el('div',null,'detail'),save=()=>{forget();store();render()};
+      const line=(n,unit,fn)=>{const r=el('div',null,'row');r.append(btn('−',()=>fn(-1),'round','minus '+unit),el('b',n+' '+unit),btn('+',()=>fn(1),'round','plus '+unit));return r};
+      det.append(line(m.qty,U,n=>{m.qty=Math.max(0,m.qty+n);save()}));
+      if(m.loose||m.per)det.append(line(m.loose||0,u,n=>{if(usePieces(m,n))save()}));
+      if(m.year)det.append(el('p',t('expiry')+': '+M[m.month]+' '+m.year,'mu'));
+      const a=el('div',null,'row');a.append(btn(t('edit'),()=>openForm(m)),btn(confirmId===m.id?t('delQ',''):t('del'),()=>{if(confirmId===m.id){list=list.filter(x=>x!==m);forget();store()}else confirmId=m.id;render()},'err'));
+      det.append(a);card.append(det);
+    }
+    box.append(card);
+  }
+}
+function lang(){
+  document.documentElement.dir=L===2?'rtl':'ltr';$('lang').value=L;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll('[data-l]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.l)));
+  document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=t(e.dataset.p));
+  $('keyState').textContent=t(get(KEYSLOT)?'saved':'nokey');$('reply').textContent=t('ask');
+  labels();render();
+}
+function show(id){screen=id;confirmId=null;['home','add','voice'].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0);render()}
+window.goBack=()=>{if(screen!=='home'){show('home');return true}if(sec){sec=null;$('q').value='';render();return true}return false};
+function say(text){$('reply').textContent=text;window.Android?.speak(text,L===2?'ur':'en')}
+function confirmAsk(q,yes,no){$('reply').textContent=q;window.Android?.speak(q,L===2?'ur':'en');onYes=yes;onNo=no;$('confirm').hidden=false}
+function endConfirm(){$('confirm').hidden=true;onYes=onNo=null}
+$('yes').onclick=()=>{const f=onYes;endConfirm();f&&f()};
+$('no').onclick=()=>{const f=onNo;endConfirm();f&&f()};
+function listen(mode){
+  voiceMode=mode;
+  if(!window.Android){show('voice');return say(t('noVoice'))}
+  window.Android.listen(L===2?'ur-PK':'en-IN');
+}
+window.onSpeech=text=>{if(!text)return;if(voiceMode==='search'){$('q').value=text.replace(/^(search for|search|find|show me|show)\s+/i,'').replace(/[.?!۔]+$/,'');show('home')}else{show('voice');run(text)}};
+/* search commands work without AI */
+function localCommand(text){
+  const m=text.trim().match(/^(?:search for|search|find|show me|show|dhoondo|khojo)\s+(.+)$/i);
+  const q=m?m[1].toLowerCase():text.trim().toLowerCase();
+  const f={'all':'all','expired':'expired','out of stock':'out'}[q];
+  if(f){sec=sec||'medicine';filter=f;$('show').value=f;$('q').value='';show('home');return true}
+  const hits=list.filter(x=>searchMatches(x,q));
+  if(!m&&!hits.length)return false;
+  sec=null;
+  $('q').value=q;filter='all';show('home');return true;
+}
+/* AI */
+const waiting={};let nextId=0;
+window.onHttp=(id,status,body)=>{const w=waiting[id];if(w){delete waiting[id];w({status,body})}};
+const post=(url,h,b)=>new Promise(done=>{const id=++nextId;waiting[id]=done;window.Android.post(id,url,JSON.stringify(h),JSON.stringify(b))});
+async function ai(text){
+  const key=get(KEYSLOT),claude=key.startsWith('sk-ant-');
+  const r=claude?await post('https://api.anthropic.com/v1/messages',{'x-api-key':key,'anthropic-version':'2023-06-01'},{model:'claude-haiku-5-5',max_tokens:1500,messages:[{role:'user',content:text}]})
+    :await post('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{'x-goog-api-key':key},{contents:[{parts:[{text}]}],generationConfig:{responseMimeType:'application/json'}});
+  if(r.status!==200)throw new Error(t(r.status?'aiErr':'net'));
+  try{const d=JSON.parse(r.body),o=claude?d.content.map(c=>c.text||'').join(''):d.candidates[0].content.parts.map(p=>p.text||'').join('');return JSON.parse(o.slice(o.indexOf('{'),o.lastIndexOf('}')+1))}catch(e){throw new Error(t('aiErr'))}
+}
+const prompt=c=>`Voice assistant of a home stock app. Sections (id: name): ${secs.map(x=>x.id+': '+secName(x.id)).join(', ')}. Currently open: ${sec||'none'}. The user checks it while shopping to avoid buying what is already at home. Today is ${new Date().toDateString()}.
+User speaks English, Urdu or Roman Urdu with mistakes; match and correct names and say what you corrected. If unsure or several match, ask and return no actions.
+Reply briefly in ${['English','Roman Urdu','Urdu script'][L]}.
+Stock (month 1-12, 0 = no expiry; packs means strips for medicine; pieces means single tablets): ${JSON.stringify(list.map(m=>({id:m.id,section:m.section,name:m.name,info:m.info,packs:m.qty,pieces:m.loose||0,per_pack:m.per||0,month:m.year?m.month+1:0,year:m.year||0})))}
+Recent: ${JSON.stringify(history.slice(-4))}
+Command: ${JSON.stringify(c)}
+Return only JSON {"reply":string,"actions":[]}. Actions:
+{"type":"add","section":"<section id>","name":string,"packs":int,"pieces":int,"per_pack":int,"month":int,"year":int}
+{"type":"change_packs"|"change_pieces","id":string,"delta":int}
+{"type":"set_packs"|"set_pieces"|"set_per_pack","id":string,"value":int}
+{"type":"set_expiry","id":string,"month":int,"year":int}
+{"type":"rename","id":string,"name":string}
+{"type":"delete","id":string} (app asks the user to confirm)
+Never guess name, quantity, or a medicine's expiry: ask. Expiry is optional outside medicine. No dosage or treatment advice.`;
+const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+function apply(actions){
+  const snap=JSON.stringify(list),dels=[];let changed=0,failed=0;
+  for(const a of actions){
+    const m=list.find(x=>x.id===a.id),dated=int(a.month,1,12)&&int(a.year,2000,2100);
+    if(a.type==='add'&&typeof a.name==='string'&&a.name.trim()&&int(a.packs??0,0,9999)&&int(a.pieces??0,0,9999)&&int(a.per_pack??0,0,1000)&&secs.some(x=>x.id===a.section)&&(dated||(a.section!=='medicine'&&!a.year))){
+      list.push({id:Date.now()+'-'+list.length,section:a.section,name:a.name.trim(),info:'',qty:a.packs??0,loose:a.pieces??0,per:a.per_pack??0,month:dated?a.month-1:0,year:dated?a.year:0});changed++}
+    else if(m&&a.type==='change_packs'&&int(a.delta,-9999,9999)&&m.qty+a.delta>=0){m.qty+=a.delta;changed++}
+    else if(m&&a.type==='change_pieces'&&int(a.delta,-9999,9999)&&usePieces(m,a.delta))changed++;
+    else if(m&&a.type==='set_packs'&&int(a.value,0,9999)){m.qty=a.value;changed++}
+    else if(m&&a.type==='set_pieces'&&int(a.value,0,9999)){m.loose=a.value;changed++}
+    else if(m&&a.type==='set_per_pack'&&int(a.value,1,1000)){m.per=a.value;changed++}
+    else if(m&&a.type==='set_expiry'&&dated){m.month=a.month-1;m.year=a.year;changed++}
+    else if(m&&a.type==='rename'&&typeof a.name==='string'&&a.name.trim()){m.name=a.name.trim();changed++}
+    else if(m&&a.type==='delete')dels.push(m);
+    else failed++;
+  }
+  if(changed){if(!store()){list=JSON.parse(snap);return{err:'fail'}}before=snap;$('undo').hidden=false}
+  return{err:failed?'part':null,dels};
+}
+async function run(command){
+  if(busy||!command)return;
+  endConfirm();$('heard').textContent='“'+command+'”';
+  if(/^(search|find|show|dhoondo|khojo)\b/i.test(command)&&localCommand(command))return;
+  if(!get(KEYSLOT)||!window.Android){if(localCommand(command))return;$('setup').open=true;return say(t('nokey'))}
+  busy=true;$('send').disabled=$('mic').disabled=true;$('reply').textContent=t('think');
+  try{
+    const out=await ai(prompt(command)),r=apply(Array.isArray(out.actions)?out.actions:[]);
+    const reply=r.err?t(r.err):String(out.reply||t('done'));
+    history.push({user:command,assistant:reply});$('text').value='';
+    if(r.dels?.length)confirmAsk(t('delQ',r.dels.map(m=>m.name).join(', ')),()=>{before=JSON.stringify(list);list=list.filter(m=>!r.dels.includes(m));store();$('undo').hidden=false;say(t('done'))},()=>say(t('ask')));
+    else say(reply);
+    render();
+  }catch(e){$('reply').textContent=e.message}
+  busy=false;$('send').disabled=$('mic').disabled=false;
+}
+/* form */
+let kept='';
+function labels(){const [U,u]=units($('sec').value);$('lQty').textContent=U;$('lLoose').textContent=u;$('lPer').textContent=u+' '+t('per');$('formTitle').textContent=t(editing?'editT':'addT')}
+function openForm(m,name){
+  editing=m||null;kept='';$('form').reset();$('err').textContent='';$('fix').hidden=true;
+  $('sec').textContent='';secs.forEach(x=>$('sec').add(new Option(secName(x.id),x.id)));$('sec').value=m?m.section:sec||'grocery';$('more').open=!!(m&&(m.loose||m.per||m.info));labels();
+  if(m){$('name').value=m.name;$('info').value=m.info||'';$('qty').value=m.qty;$('loose').value=m.loose||'';$('per').value=m.per||''}
+  if(name)$('name').value=name;
+  if(!m)$('qty').value=1;
+  $('month').value=m&&m.year?m.month:'';$('year').value=m&&m.year?m.year:'';
+  show('add');
+}
+M.forEach((n,i)=>$('month').add(new Option(n,i)));
+$('month').add(new Option('—',''),0);$('year').add(new Option('—',''));
+for(let y=new Date().getFullYear()-2,i=0;i<14;i++)$('year').add(new Option(y+i,y+i));
+$('sec').onchange=labels;
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{$('qty').value=Math.max(0,(+$('qty').value||0)+ +b.dataset.d)});
+$('name').oninput=()=>{const x=suggestion($('name').value);$('fix').hidden=!x;if(x){$('fix').textContent=t('meant',x);$('fix').dataset.n=x}};
+$('fix').onclick=()=>{$('name').value=$('fix').dataset.n;$('fix').hidden=true};
+$('form').onsubmit=ev=>{ev.preventDefault();
+  let name=$('name').value.trim();const s=$('sec').value,n=['qty','loose','per'].map(i=>$(i).value.trim());
+  const fail=k=>{$('err').textContent=k};
+  if(!name)return fail(t('needName'));
+  if(n.some(v=>v&&!/^\d+$/.test(v))||(!n[0]&&!n[1]))return fail(t('needQty'));
+  const dated=$('month').value!==''&&$('year').value!=='';
+  if(!dated&&s==='medicine')return fail(t('expiry')+'?');
+  const x=suggestion(name);if(x&&kept!==name){kept=name;$('name').oninput();return fail(t('meant',x))}
+  name=name[0].toUpperCase()+name.slice(1);
+  const item={id:editing?editing.id:Date.now()+'',section:s,name,info:$('info').value.trim(),qty:+n[0],loose:+n[1],per:+n[2],month:dated?+$('month').value:0,year:dated?+$('year').value:0};
+  const snap=JSON.stringify(list);
+  if(editing)list=list.map(m=>m.id===editing.id?item:m);else list.push(item);
+  if(!store()){list=JSON.parse(snap);return fail(t('fail'))}
+  sec=s;$('q').value='';forget();show('home')};
+/* demo only: pretends the camera recognised a box */
+$('photo').onclick=()=>{const n=$('sec').value==='medicine'?'Panadol':'Basmati Rice';show('voice');$('heard').textContent=t('demo');confirmAsk(t('isIt',n),()=>openForm(null,n),()=>show('add'))};
+$('formVoice').onclick=()=>{sec=$('sec').value;show('voice');listen('cmd')};
+$('toVoice').onclick=()=>{endConfirm();$('heard').textContent='';$('reply').textContent=t('ask');show('voice');if(window.Android&&get(KEYSLOT))listen('cmd')};
+$('mic').onclick=$('topMic').onclick=()=>listen('cmd');
+$('qMic').onclick=()=>listen('search');
+$('toAdd').onclick=()=>openForm();
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('home'));
+$('q').oninput=render;
+$('show').onchange=()=>{filter=$('show').value;render()};
+$('up').onclick=()=>goBack();
+$('newSec').onclick=()=>{$('secForm').hidden=false;$('secName').focus()};
+$('secForm').onsubmit=e=>{e.preventDefault();const name=$('secName').value.trim();if(!name)return;
+  if(!secs.some(x=>secName(x.id).toLowerCase()===name.toLowerCase())){const next=[...secs,{id:'s'+Date.now(),name}];if(!put('dawa_sections',JSON.stringify(next)))return;secs=next}
+  $('secName').value='';$('secForm').hidden=true;render()};
+$('cmd').onsubmit=e=>{e.preventDefault();run($('text').value.trim())};
+$('undo').onclick=()=>{if(!before)return;list=JSON.parse(before);store();forget();endConfirm();say(t('done'));render()};
+$('lang').onchange=()=>{L=+$('lang').value;put('dawa_lang',L);lang()};
+$('saveKey').onclick=()=>{const k=$('key').value.trim();if(k&&put(KEYSLOT,k)){$('key').value='';$('setup').open=false;$('keyState').textContent=t('saved')}};
+$('removeKey').onclick=()=>{try{localStorage.removeItem(KEYSLOT)}catch(e){}$('keyState').textContent=t('nokey')};
+lang();
+</script>
