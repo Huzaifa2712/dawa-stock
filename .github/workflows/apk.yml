@@ -14,6 +14,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: dawa-debug-keystore
       - name: Create Android project
         run: |
           test -f index.html || { echo "index.html is missing in the repository"; exit 1; }
@@ -34,14 +38,16 @@ jobs:
                   applicationId 'com.dawastock'
                   minSdk 24
                   targetSdk 34
-                  versionCode 1
-                  versionName '1.0'
+                  versionCode ${{ github.run_number }}
+                  versionName '1.${{ github.run_number }}'
               }
           }
           END
           cat > android/app/src/main/AndroidManifest.xml <<'END'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-            <application android:label="Dawa Stock" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
+            <application android:allowBackup="false" android:label="Dawa Stock" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
               <activity android:name=".MainActivity" android:exported="true"
                   android:configChanges="orientation|screenSize|keyboardHidden"
                   android:windowSoftInputMode="adjustResize">
@@ -56,17 +62,118 @@ jobs:
           cat > android/app/src/main/java/com/dawastock/MainActivity.java <<'END'
           package com.dawastock;
           import android.app.Activity;
+          import android.content.Intent;
           import android.os.Bundle;
+          import android.speech.RecognizerIntent;
+          import android.speech.tts.TextToSpeech;
+          import android.webkit.JavascriptInterface;
           import android.webkit.WebView;
+          import android.widget.Toast;
+          import java.io.InputStream;
+          import java.io.OutputStream;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+          import java.nio.charset.StandardCharsets;
+          import java.util.ArrayList;
+          import java.util.Iterator;
+          import java.util.Locale;
+          import java.util.Scanner;
+          import org.json.JSONObject;
+
           public class MainActivity extends Activity {
+              private WebView web;
+              private TextToSpeech tts;
+
               @Override
               protected void onCreate(Bundle state) {
                   super.onCreate(state);
-                  WebView web = new WebView(this);
+                  web = new WebView(this);
                   web.getSettings().setJavaScriptEnabled(true);
                   web.getSettings().setDomStorageEnabled(true);
+                  web.addJavascriptInterface(new Bridge(), "Android");
+                  tts = new TextToSpeech(this, status -> {
+                      if (status == TextToSpeech.SUCCESS) tts.setLanguage(Locale.US);
+                  });
                   web.loadUrl("file:///android_asset/index.html");
                   setContentView(web);
+              }
+
+              @Override
+              protected void onDestroy() {
+                  tts.shutdown();
+                  super.onDestroy();
+              }
+
+              private void js(String code) {
+                  runOnUiThread(() -> web.evaluateJavascript(code, null));
+              }
+
+              @Override
+              protected void onActivityResult(int request, int result, Intent data) {
+                  if (request != 1 || result != RESULT_OK || data == null) return;
+                  ArrayList<String> words = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                  if (words != null && !words.isEmpty()) js("onSpeech(" + JSONObject.quote(words.get(0)) + ")");
+              }
+
+              class Bridge {
+                  @JavascriptInterface
+                  public void listen() {
+                      runOnUiThread(() -> {
+                          tts.stop();
+                          Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                          i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                          i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-IN");
+                          i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak your command");
+                          try {
+                              startActivityForResult(i, 1);
+                          } catch (Exception e) {
+                              Toast.makeText(MainActivity.this, "Install or enable the Google app for voice input", Toast.LENGTH_LONG).show();
+                          }
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void speak(String text) {
+                      tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "dawa");
+                  }
+
+                  @JavascriptInterface
+                  public void post(int id, String url, String headers, String body) {
+                      new Thread(() -> {
+                          int status = 0;
+                          String reply = "";
+                          try {
+                              URL target = new URL(url);
+                              String host = target.getHost();
+                              if (!target.getProtocol().equals("https") || !(host.equals("api.anthropic.com")
+                                      || host.equals("generativelanguage.googleapis.com"))) throw new SecurityException();
+                              HttpURLConnection c = (HttpURLConnection) target.openConnection();
+                              c.setConnectTimeout(15000);
+                              c.setReadTimeout(45000);
+                              c.setRequestMethod("POST");
+                              c.setDoOutput(true);
+                              c.setRequestProperty("content-type", "application/json");
+                              JSONObject h = new JSONObject(headers);
+                              for (Iterator<String> it = h.keys(); it.hasNext(); ) {
+                                  String name = it.next();
+                                  c.setRequestProperty(name, h.getString(name));
+                              }
+                              try (OutputStream out = c.getOutputStream()) {
+                                  out.write(body.getBytes(StandardCharsets.UTF_8));
+                              }
+                              status = c.getResponseCode();
+                              InputStream in = status < 400 ? c.getInputStream() : c.getErrorStream();
+                              if (in != null) {
+                                  try (Scanner s = new Scanner(in, "UTF-8")) {
+                                      reply = s.useDelimiter("\\A").hasNext() ? s.next() : "";
+                                  }
+                              }
+                          } catch (Exception e) {
+                              status = 0;
+                          }
+                          js("onHttp(" + id + "," + status + "," + JSONObject.quote(reply) + ")");
+                      }).start();
+                  }
               }
           }
           END
