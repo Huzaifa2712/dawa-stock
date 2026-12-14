@@ -344,8 +344,8 @@ function apply(actions){
 async function run(command){
   if(busy||!command)return;
   endConfirm();$('heard').textContent='“'+command+'”';
-  if(/^(search|find|show|dhoondo|khojo)\b/i.test(command)&&localCommand(command))return;
-  if(!get(KEYSLOT)||!window.Android){if(localCommand(command))return;$('setup').open=true;return say(t('nokey'))}
+  if(localCommand(command))return;
+  if(!get(KEYSLOT)||!window.Android){$('setup').open=true;return say(t('nokey'))}
   busy=true;$('send').disabled=$('mic').disabled=true;$('reply').textContent=t('think');
   try{
     const out=await ai(prompt(command)),r=apply(Array.isArray(out.actions)?out.actions:[]);
