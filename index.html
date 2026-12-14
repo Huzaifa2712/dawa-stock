@@ -413,7 +413,7 @@ function apply(actions){
 }
 async function run(command){
   if(busy||!command)return;
-  endConfirm();$('heard').textContent='';addChat('user',command);
+  endConfirm();$('heard').textContent='';$('reply').textContent='';addChat('user',command);
   if(localCommand(command)){addChat('assistant',$('reply').textContent||t('done'));return}
   if(!get(KEYSLOT)||!window.Android){$('setup').open=true;say(t('nokey'));addChat('assistant',t('nokey'));return}
   busy=true;$('send').disabled=$('mic').disabled=true;$('reply').textContent=t('think');
