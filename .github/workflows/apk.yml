@@ -241,6 +241,13 @@ jobs:
                   if (words != null && !words.isEmpty()) js("onSpeech(" + JSONObject.quote(words.get(0)) + ")");
               }
 
+                  private void stopSpeechRecognizer() {
+                      if (speechRecognizer != null) {
+                          speechRecognizer.destroy();
+                          speechRecognizer = null;
+                      }
+                  }
+
               class Bridge {
                   @JavascriptInterface
                   public void openUrl(String url) {
@@ -286,13 +293,6 @@ jobs:
                               stopSpeechRecognizer();
                           }
                       });
-                  }
-
-                  private void stopSpeechRecognizer() {
-                      if (speechRecognizer != null) {
-                          speechRecognizer.destroy();
-                          speechRecognizer = null;
-                      }
                   }
 
                   @JavascriptInterface
