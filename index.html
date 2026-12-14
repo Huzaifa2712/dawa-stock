@@ -104,6 +104,24 @@ input,select{border-color:#d9e1de;border-radius:11px}
 .photo-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 .detail{padding:0 14px 14px}
 @media(min-width:520px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Modern motion, chat and image treatment */
+section{animation:screen-in .22s ease both}
+@keyframes screen-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card,.tile,.section-tile,button{transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease}
+button:active,.tile:active{transform:scale(.97)}
+.card{animation:card-in .2s ease both}@keyframes card-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.chat-log{height:min(52vh,480px);overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px 4px;margin:8px 0 14px;background:#eef3f0;border-radius:16px}
+.chat-bubble{max-width:88%;padding:11px 14px;border-radius:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 2px 6px #102d2510}
+.chat-bubble.user{align-self:flex-end;background:#d8f3df;border-bottom-right-radius:5px}
+.chat-bubble.assistant{align-self:flex-start;background:#fff;border-bottom-left-radius:5px}
+.chat-compose{display:flex;gap:8px;align-items:center;position:sticky;bottom:8px;background:#f5f7f8;padding:8px 0}
+.chat-compose input{flex:1;min-width:0;border-radius:24px;background:#fff}
+.chat-compose button{width:48px;height:48px;border-radius:50%;padding:0;flex:none}
+.chat-compose .record-btn{background:#e1eee7;color:#155c43;font-size:22px;border:0}
+#recordStatus{text-align:center;margin:2px 0 12px}
+.item-thumb{width:46px;height:46px;object-fit:cover;border-radius:10px;background:#edf1ef;flex:none;margin-inline-start:8px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 <main>
 <section id="home">
@@ -125,7 +143,7 @@ input,select{border-color:#d9e1de;border-radius:11px}
       <label data-t="section"></label><select id="sec"></select>
       <label data-t="name"></label><input id="name" autocomplete="off">
       <button type="button" id="fix" hidden></button>
-      <label id="lQty"></label><div class="qty"><button type="button" data-d="-1">−</button><input id="qty" inputmode="numeric"><button type="button" data-d="1">+</button></div>
+      <label id="lQty"></label><div class="qty"><button type="button" data-d="-1">−</button><input id="qty" inputmode="numeric"><button type="button" data-d="1">+</button></div><label for="unit">Unit / Form</label><select id="unit"></select>
       <details id="more"><summary data-t="more"></summary><label id="lLoose"></label><input id="loose" inputmode="numeric"><label id="lPer"></label><input id="per" inputmode="numeric"><label data-t="info"></label><input id="info" placeholder="500mg / 5 kg"></details>
       <label data-t="expiry"></label><div class="row" style="flex-wrap:nowrap"><select id="month"></select><select id="year"></select></div>
       <p class="err" id="err"></p>
@@ -137,14 +155,13 @@ input,select{border-color:#d9e1de;border-radius:11px}
   </div>
 </section>
 <section id="voice" hidden>
-  <div class="top"><button class="back" aria-label="Back">‹</button><h1 data-t="assist"></h1><button id="topMic" aria-label="Speak">🎤</button></div>
-  <div class="pad center">
-    <button class="fill mic" id="mic" style="width:120px;height:120px;font-size:52px">🎤</button>
-    <p class="mu" id="heard"></p>
-    <div class="big" id="reply" aria-live="polite"></div>
+  <div class="top"><button class="back" aria-label="Back">‹</button><h1 data-t="assist"></h1></div>
+  <div class="pad">
+    <div id="chatLog" class="chat-log" aria-live="polite"><div class="chat-bubble assistant">Assalam-o-Alaikum! Stock, expiry, quantity ya shopping list ke bare mein poochhein.</div></div>
+    <p class="mu" id="heard"></p><div class="mu" id="reply" aria-live="polite"></div>
     <div class="row" id="confirm" hidden style="justify-content:center"><button class="fill" id="yes">✓ <span data-t="yes"></span></button><button id="no">✕ <span data-t="no"></span></button></div>
     <button id="undo" hidden data-t="undo"></button>
-    <form id="cmd" class="row" style="flex-wrap:nowrap;margin-top:14px"><input id="text" data-p="type" autocomplete="off" style="min-width:0"><button class="fill" id="send">➤</button></form>
+    <form id="cmd" class="chat-compose"><button type="button" class="record-btn" id="mic" aria-label="Record voice message">🎙</button><input id="text" data-p="type" autocomplete="off" style="min-width:0"><button class="fill" id="send" aria-label="Send message">➤</button></form><p class="mu" id="recordStatus">Mic dabayein, bolen, phir dobara dabakar send karein.</p>
     <p class="mu" data-t="tip"></p>
     <details id="setup"><summary data-t="setup">Connect AI (Gemini)</summary><p class="mu" data-t="keyinfo"></p><button type="button" id="getKey">1. Get free Gemini API key</button><label for="key">2. Paste your API key here</label><div class="row key-entry"><input id="key" type="password" autocomplete="off" aria-label="Gemini API key" placeholder="Paste Gemini API key"><button type="button" id="toggleKey">Show</button></div><div class="row" style="margin-top:8px"><button class="fill" id="saveKey" data-t="save"></button><button type="button" id="testKey">Test connection</button><button id="removeKey" data-t="remove"></button></div><p class="mu" id="keyState"></p></details>
   </div>
@@ -170,7 +187,7 @@ demo:['Capture a photo to identify the label with AI.','Photo lein, AI label par
 capture:['Capture Photo','Photo lo','تصویر لیں'],startv:['Start Voice','Bol kar batao','بول کر بتائیں'],
 section:['Section','Section','حصہ'],name:['Name','Naam','نام'],info:['Details (optional)','Tafseel (optional)','تفصیل (اختیاری)'],
 save:['Save','Save','محفوظ کریں'],local:['Saved locally on this phone','Phone mein hi save hota hai','فون میں ہی محفوظ'],
-assist:['Voice Assistant','Voice Assistant','وائس اسسٹنٹ'],
+assist:['AI Assistant','AI Assistant','اے آئی اسسٹنٹ'],
 ask:['What should I do?','Bolein, kya karun?','بتائیں، کیا کروں؟'],
 yes:['Yes','Haan','ہاں'],no:['No','Nahi','نہیں'],undo:['Undo last change','Wapas karein','واپس کریں'],type:['or type here','ya yahan likhein','یا یہاں لکھیں'],
 tip:['Tip: you can speak Urdu or English','Tip: Urdu ya English mein bol sakte hain','اردو یا انگلش میں بول سکتے ہیں'],
@@ -199,6 +216,7 @@ const store=()=>put(KEY,JSON.stringify(list));
 const days=m=>{if(!m.year)return Infinity;const n=new Date();return Math.round((new Date(m.year,m.month+1,0)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
 const state=m=>!m.qty&&!m.loose?'out':days(m)<0?'expired':'in';
 const units=s=>s==='medicine'?[t('strip'),t('tab')]:[t('pack'),t('piece')];
+const UNIT_OPTIONS=['tablet','capsule','strip','bottle','syrup','tube','cream','injection','bandage','box','piece','pack','sachet','roll','pair'];
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 function btn(text,fn,cls,label){const b=el('button',text,cls);b.type='button';b.onclick=fn;if(label)b.setAttribute('aria-label',label);return b}
 function distance(a,b){let row=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=row[0];row[0]=i;for(let j=1;j<=b.length;j++){const k=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=k}}return row[b.length]}
@@ -254,9 +272,9 @@ function render(){
   const shown=mine.filter(m=>searchMatches(m,q)&&(home||filter==='all'||state(m)===filter)).sort((a,b)=>a.name.localeCompare(b.name));
   if(!shown.length)return box.append(el('p',t(q||mine.length?'none':'empty'),'mu center'));
   for(const m of shown){
-    const [U,u]=units(m.section),d=days(m),st=state(m),open=openId===m.id;
+    const [legacyU,u]=units(m.section),U=m.unit||legacyU,d=days(m),st=state(m),open=openId===m.id;
     const card=el('div',null,'card '+st);
-    const head=btn('',()=>{openId=open?null:m.id;confirmId=null;render()},'head');head.setAttribute('aria-expanded',open);
+    const head=btn('',()=>{openId=open?null:m.id;confirmId=null;render()},'head');head.setAttribute('aria-expanded',open);if(m.photo){const thumb=el('img');thumb.src=m.photo;thumb.alt=m.name;thumb.className='item-thumb';head.append(thumb)}
     const nm=el('span',m.name,'nm'),sub=[home?secName(m.section):'',m.info,d>=0&&d<=60&&st!=='out'?t('soon'):''].filter(Boolean).join(' • ');
     if(sub)nm.append(el('small',sub,d>=0&&d<=60?'soon':''));
     head.append(nm,el('span',st==='out'?t('out'):st==='expired'?t('expired'):(m.qty?m.qty+' '+U:m.loose+' '+u),'badge'));
@@ -267,7 +285,7 @@ function render(){
       const line=(n,unit,fn)=>{const r=el('div',null,'row');r.append(btn('−',()=>fn(-1),'round','minus '+unit),el('b',n+' '+unit),btn('+',()=>fn(1),'round','plus '+unit));return r};
       det.append(line(m.qty,U,n=>{m.qty=Math.max(0,m.qty+n);save()}));
       if(m.loose||m.per)det.append(line(m.loose||0,u,n=>{if(usePieces(m,n))save()}));
-      if(m.year)det.append(el('p',t('expiry')+': '+M[m.month]+' '+m.year,'mu'));
+      if(m.year)det.append(el('p',t('expiry')+': '+M[m.month]+' '+m.year,'mu'));else det.append(el('p','Expiry: Not set','mu'));
       const a=el('div',null,'row');a.append(btn(t('edit'),()=>openForm(m)),btn(confirmId===m.id?t('delQ',''):t('del'),()=>{if(confirmId===m.id){list=list.filter(x=>x!==m);forget();store()}else confirmId=m.id;render()},'err'));
       det.append(a);card.append(det);
     }
@@ -282,19 +300,20 @@ function lang(){
   $('keyState').textContent=t(get(KEYSLOT)?'saved':'nokey');$('reply').textContent=t('ask');
   labels();render();
 }
-function show(id){screen=id;confirmId=null;['home','add','voice'].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0);render()}
+function show(id){screen=id;confirmId=null;['home','add','voice'].forEach(s=>$(s).hidden=s!==id);document.body.dataset.screen=id;scrollTo(0,0);render()}
 window.goBack=()=>{if(screen!=='home'){show('home');return true}if(sec){sec=null;$('q').value='';render();return true}return false};
 function say(text){$('reply').textContent=text;window.Android?.speak(text,L===0?'en':'ur')}
+function addChat(role,message){const log=$('chatLog'),bubble=el('div',message,'chat-bubble '+role);log.append(bubble);log.scrollTop=log.scrollHeight}
+function showActionResult(out,command){const r=apply(Array.isArray(out.actions)?out.actions:[]),reply=r.err?t(r.err):String(out.reply||t('done'));history.push({user:command,assistant:reply});addChat('assistant',reply);if(r.dels?.length)confirmAsk(t('delQ',r.dels.map(m=>m.name).join(', ')),()=>{before=JSON.stringify(list);list=list.filter(m=>!r.dels.includes(m));store();$('undo').hidden=false;say(t('done'));addChat('assistant',t('done'))},()=>say(t('ask')));else say(reply);render()}
 function confirmAsk(q,yes,no){$('reply').textContent=q;window.Android?.speak(q,L===0?'en':'ur');onYes=yes;onNo=no;$('confirm').hidden=false}
 function endConfirm(){$('confirm').hidden=true;onYes=onNo=null}
 $('yes').onclick=()=>{const f=onYes;endConfirm();f&&f()};
 $('no').onclick=()=>{const f=onNo;endConfirm();f&&f()};
-function listen(mode){
-  voiceMode=mode;
-  if(!window.Android){show('voice');return say(t('noVoice'))}
-  window.Android.listen(L===0?'en-IN':'ur-PK');
-}
-window.onSpeech=text=>{if(!text)return;if(voiceMode==='search'){$('q').value=text.replace(/^(search for|search|find|show me|show)\s+/i,'').replace(/[.?!۔]+$/,'');show('home')}else{show('voice');run(text)}};
+function listen(mode){voiceMode=mode;if(!window.Android){show('voice');return say(t('noVoice'))}window.Android.listen(L===0?'en-IN':'ur-PK')}
+let mediaRecorder=null,recordedChunks=[],recordStream=null;
+$('mic').onclick=async()=>{if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();$('mic').textContent='🎙';$('recordStatus').textContent='Voice note process ho raha hai…';return}try{recordStream=await navigator.mediaDevices.getUserMedia({audio:true});const mime=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':'audio/webm';mediaRecorder=new MediaRecorder(recordStream,{mimeType:mime});recordedChunks=[];mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data)};mediaRecorder.onstop=async()=>{recordStream.getTracks().forEach(t=>t.stop());const blob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||'audio/webm'});const reader=new FileReader();reader.onloadend=async()=>{const b64=String(reader.result).split(',')[1];addChat('user','🎙 Voice message');await runAudio(b64,blob.type.split(';')[0])};reader.readAsDataURL(blob)};mediaRecorder.start();$('mic').textContent='■';$('recordStatus').textContent='Recording… dobara dabayein to send ho jayega.'}catch(e){$('recordStatus').textContent='Mic permission dein ya text likhein. '+e.message}};
+async function runAudio(data,mime){if(busy)return;busy=true;$('send').disabled=$('mic').disabled=true;$('reply').textContent=t('think');try{const command='Interpret the attached audio as the user speaking a command or asking a question about their home stock. Understand English, Urdu and Roman Urdu. Execute valid inventory actions using the JSON schema. If unclear, ask a short follow-up. '+prompt('The attached audio is the user command. Listen carefully and interpret it.');const out=await ai(command,data,mime);showActionResult(out,'[voice message]')}catch(e){addChat('assistant','Error: '+e.message);$('reply').textContent=e.message}finally{busy=false;$('send').disabled=$('mic').disabled=false;$('recordStatus').textContent='Voice note ke liye mic dabayein.'}}
+window.onSpeech=text=>{if(!text)return;if(voiceMode==='search'){$('q').value=text.replace(/^(search for|search|find|show me|show)\\s+/i,'').replace(/[.?!۔]+$/,'');show('home')}else{show('voice');run(text)}};
 /* search commands work without AI */
 function localCommand(text){
   const raw=text.trim().replace(/[?!۔]+$/,'');
@@ -309,7 +328,7 @@ function localCommand(text){
     if(!target&&/\b(?:grocery|groceries|ration|rashan)\b/i.test(name)){target='grocery';name=name.replace(/\b(?:grocery|groceries|ration|rashan)\b/ig,'').trim()}
     if(!name)return false;
     sec=target||sec||'grocery';openForm(null,name);
-    $('err').textContent=L===0?'Enter quantity and expiry (for medicines), then Save.':L===1?'Quantity aur expiry (dawa ke liye) bhar kar Save karein.':'تعداد اور دوا کی میعاد درج کرکے محفوظ کریں۔';
+    $('err').textContent=L===0?'Enter quantity and choose a unit, then Save.':L===1?'Quantity aur unit select karke Save karein.':'تعداد اور دوا کی میعاد درج کرکے محفوظ کریں۔';
     return true;
   }
   const del=raw.match(/^(?:delete|remove|hatao|khatam karo)\s+(?:item\s+)?(.+)$/i);
@@ -346,37 +365,39 @@ function localCommand(text){
 const waiting={};let nextId=0;
 window.onHttp=(id,status,body)=>{const w=waiting[id];if(w){delete waiting[id];w({status,body})}};
 const post=(url,h,b)=>new Promise(done=>{const id=++nextId;waiting[id]=done;window.Android.post(id,url,JSON.stringify(h),JSON.stringify(b))});
-async function ai(text,imageData=null){
+async function ai(text,imageData=null,mimeType='image/jpeg'){
   const key=get(KEYSLOT);
   if(!key)throw new Error(t('nokey'));
   const parts=[{text}];
-  if(imageData)parts.push({inlineData:{mimeType:'image/jpeg',data:imageData}});
+  if(imageData)parts.push({inlineData:{mimeType,data:imageData}});
   const r=await post('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{'x-goog-api-key':key},{contents:[{parts}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:1400}});
   if(r.status!==200)throw new Error(t(r.status?'aiErr':'net')+' ('+(r.status||'network')+')');
   try{const d=JSON.parse(r.body),o=d.candidates[0].content.parts.map(p=>p.text||'').join('');return JSON.parse(o.slice(o.indexOf('{'),o.lastIndexOf('}')+1))}
   catch(e){throw new Error(t('aiErr'))}
 }
-const prompt=c=>`Voice assistant of a home stock app. Sections (id: name): ${secs.map(x=>x.id+': '+secName(x.id)).join(', ')}. Currently open: ${sec||'none'}. The user checks it while shopping to avoid buying what is already at home. Today is ${new Date().toDateString()}.
-User speaks English, Urdu or Roman Urdu with mistakes; match and correct names and say what you corrected. If unsure or several match, ask and return no actions.
-Reply briefly in ${['English','Roman Urdu','Urdu script'][L]}.
-Stock (month 1-12, 0 = no expiry; packs means strips for medicine; pieces means single tablets): ${JSON.stringify(list.map(m=>({id:m.id,section:m.section,name:m.name,info:m.info,packs:m.qty,pieces:m.loose||0,per_pack:m.per||0,month:m.year?m.month+1:0,year:m.year||0})))}
-Recent: ${JSON.stringify(history.slice(-4))}
-Command: ${JSON.stringify(c)}
-Return only JSON {"reply":string,"actions":[]}. Actions:
-{"type":"add","section":"<section id>","name":string,"packs":int,"pieces":int,"per_pack":int,"month":int,"year":int}
-{"type":"change_packs"|"change_pieces","id":string,"delta":int}
-{"type":"set_packs"|"set_pieces"|"set_per_pack","id":string,"value":int}
-{"type":"set_expiry","id":string,"month":int,"year":int}
-{"type":"rename","id":string,"name":string}
-{"type":"delete","id":string} (app asks the user to confirm)
-Never guess name, quantity, or a medicine's expiry: ask. Expiry is optional outside medicine. No dosage or treatment advice.`;
+const prompt=c=>`You are Dawa Stock's friendly inventory assistant. Answer questions conversationally and carry out stock actions when requested. The user speaks English, Urdu or Roman Urdu and may make spelling or pronunciation mistakes. Understand intent without requiring exact wording. Reply in ${['English','Roman Urdu','Urdu script'][L]}, briefly and naturally. Sections: ${secs.map(x=>x.id+': '+secName(x.id)).join(', ')}. Current section: ${sec||'none'}. Date: ${new Date().toDateString()}.
+Current inventory (expiry month 1-12, year 0 means no expiry): ${JSON.stringify(list.map(m=>({id:m.id,section:m.section,name:m.name,info:m.info,quantity:m.qty,loose:m.loose||0,unit:m.unit||(m.section==='medicine'?'strip':'pack'),month:m.year?m.month+1:0,year:m.year||0})))}
+Recent conversation: ${JSON.stringify(history.slice(-6))}
+User request: ${JSON.stringify(c)}
+Return JSON only: {"reply":"short helpful response","actions":[]}. Supported actions:
+{"type":"add","section":"section id","name":"item name","quantity":integer,"unit":"tablet|capsule|strip|bottle|syrup|tube|cream|injection|bandage|box|piece|pack|sachet|roll|pair","month":integer optional,"year":integer optional}
+{"type":"change_quantity","id":"item id","delta":integer}
+{"type":"set_quantity","id":"item id","value":integer}
+{"type":"set_unit","id":"item id","unit":"one supported unit"}
+{"type":"set_expiry","id":"item id","month":1-12,"year":2000-2100}
+{"type":"rename","id":"item id","name":"new name"}
+{"type":"delete","id":"item id"}
+Ask a follow-up instead of guessing a missing item name, quantity, unit or ambiguous match. Expiry is optional for every item. Confirm destructive actions through the app. Never give dosage or treatment advice.`;
 const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
 function apply(actions){
   const snap=JSON.stringify(list),dels=[];let changed=0,failed=0;
   for(const a of actions){
     const m=list.find(x=>x.id===a.id),dated=int(a.month,1,12)&&int(a.year,2000,2100);
-    if(a.type==='add'&&typeof a.name==='string'&&a.name.trim()&&int(a.packs??0,0,9999)&&int(a.pieces??0,0,9999)&&int(a.per_pack??0,0,1000)&&secs.some(x=>x.id===a.section)&&(dated||(a.section!=='medicine'&&!a.year))){
-      list.push({id:Date.now()+'-'+list.length,section:a.section,name:a.name.trim(),info:'',qty:a.packs??0,loose:a.pieces??0,per:a.per_pack??0,month:dated?a.month-1:0,year:dated?a.year:0});changed++}
+    if(a.type==='add'&&typeof a.name==='string'&&a.name.trim()&&a.quantity!==undefined&&int(a.quantity,1,9999)&&UNIT_OPTIONS.includes(a.unit||(a.section==='medicine'?'tablet':'piece'))&&secs.some(x=>x.id===a.section)){
+      list.push({id:Date.now()+'-'+list.length,section:a.section,name:a.name.trim(),info:'',unit:a.unit||(a.section==='medicine'?'tablet':'piece'),qty:a.quantity??0,loose:0,per:0,month:dated?a.month-1:0,year:dated?a.year:0});changed++}
+    else if(m&&a.type==='change_quantity'&&int(a.delta,-9999,9999)&&m.qty+a.delta>=0){m.qty+=a.delta;changed++}
+    else if(m&&a.type==='set_quantity'&&int(a.value,0,9999)){m.qty=a.value;changed++}
+    else if(m&&a.type==='set_unit'&&UNIT_OPTIONS.includes(a.unit)){m.unit=a.unit;changed++}
     else if(m&&a.type==='change_packs'&&int(a.delta,-9999,9999)&&m.qty+a.delta>=0){m.qty+=a.delta;changed++}
     else if(m&&a.type==='change_pieces'&&int(a.delta,-9999,9999)&&usePieces(m,a.delta))changed++;
     else if(m&&a.type==='set_packs'&&int(a.value,0,9999)){m.qty=a.value;changed++}
@@ -392,27 +413,27 @@ function apply(actions){
 }
 async function run(command){
   if(busy||!command)return;
-  endConfirm();$('heard').textContent='“'+command+'”';
-  if(localCommand(command))return;
-  if(!get(KEYSLOT)||!window.Android){$('setup').open=true;return say(t('nokey'))}
+  endConfirm();$('heard').textContent='';$('reply').textContent='';addChat('user',command);
+  if(localCommand(command)){addChat('assistant',$('reply').textContent||t('done'));return}
+  if(!get(KEYSLOT)||!window.Android){$('setup').open=true;say(t('nokey'));addChat('assistant',t('nokey'));return}
   busy=true;$('send').disabled=$('mic').disabled=true;$('reply').textContent=t('think');
   try{
     const out=await ai(prompt(command)),r=apply(Array.isArray(out.actions)?out.actions:[]);
     const reply=r.err?t(r.err):String(out.reply||t('done'));
-    history.push({user:command,assistant:reply});$('text').value='';
+    history.push({user:command,assistant:reply});addChat('assistant',reply);$('text').value='';
     if(r.dels?.length)confirmAsk(t('delQ',r.dels.map(m=>m.name).join(', ')),()=>{before=JSON.stringify(list);list=list.filter(m=>!r.dels.includes(m));store();$('undo').hidden=false;say(t('done'))},()=>say(t('ask')));
     else say(reply);
     render();
-  }catch(e){$('reply').textContent=e.message}
+  }catch(e){$('reply').textContent=e.message;addChat('assistant','Error: '+e.message)}
   busy=false;$('send').disabled=$('mic').disabled=false;
 }
 /* form */
 let kept='';
-function labels(){const [U,u]=units($('sec').value);$('lQty').textContent=U;$('lLoose').textContent=u;$('lPer').textContent=u+' '+t('per');$('formTitle').textContent=t(editing?'editT':'addT')}
+function labels(){const [U,u]=units($('sec').value);$('lQty').textContent='Quantity';$('lLoose').textContent=u;$('lPer').textContent=u+' '+t('per');$('formTitle').textContent=t(editing?'editT':'addT');const preferred=editing?.unit||($('sec').value==='medicine'?'tablet':'piece');$('unit').textContent='';UNIT_OPTIONS.forEach(x=>$('unit').add(new Option(x,x)));$('unit').value=UNIT_OPTIONS.includes(preferred)?preferred:U}
 function openForm(m,name){
   editing=m||null;kept='';$('form').reset();$('err').textContent='';$('fix').hidden=true;
   $('sec').textContent='';secs.forEach(x=>$('sec').add(new Option(secName(x.id),x.id)));$('sec').value=m?m.section:sec||'grocery';$('more').open=!!(m&&(m.loose||m.per||m.info));labels();
-  if(m){$('name').value=m.name;$('info').value=m.info||'';$('qty').value=m.qty;$('loose').value=m.loose||'';$('per').value=m.per||''}
+  if(m){$('name').value=m.name;$('info').value=m.info||'';$('qty').value=m.qty;$('loose').value=m.loose||'';$('per').value=m.per||'';$('unit').value=m.unit||units(m.section)[0];photoData=m.photo?m.photo.split(',')[1]:null;if(m.photo){$('photoPreview').src=m.photo;$('photoPreview').hidden=false}}else{photoData=null;$('photoPreview').hidden=true;$('photoFile').value='';$('analyzePhoto').hidden=true}
   if(name)$('name').value=name;
   if(!m)$('qty').value=1;
   $('month').value=m&&m.year?m.month:'';$('year').value=m&&m.year?m.year:'';
@@ -431,10 +452,10 @@ $('form').onsubmit=ev=>{ev.preventDefault();
   if(!name)return fail(t('needName'));
   if(n.some(v=>v&&!/^\d+$/.test(v))||(!n[0]&&!n[1]))return fail(t('needQty'));
   const dated=$('month').value!==''&&$('year').value!=='';
-  if(!dated&&s==='medicine')return fail(t('expiry')+'?');
+  
   const x=suggestion(name);if(x&&kept!==name){kept=name;$('name').oninput();return fail(t('meant',x))}
   name=name[0].toUpperCase()+name.slice(1);
-  const item={id:editing?editing.id:Date.now()+'',section:s,name,info:$('info').value.trim(),qty:+n[0],loose:+n[1],per:+n[2],month:dated?+$('month').value:0,year:dated?+$('year').value:0};
+  const item={id:editing?editing.id:Date.now()+'',section:s,name,info:$('info').value.trim(),unit:$('unit').value,qty:+n[0],loose:+n[1],per:+n[2],month:dated?+$('month').value:0,year:dated?+$('year').value:0,photo:photoData?$('photoPreview').src:(editing?.photo||'')};
   const snap=JSON.stringify(list);
   if(editing)list=list.map(m=>m.id===editing.id?item:m);else list.push(item);
   if(!store()){list=JSON.parse(snap);return fail(t('fail'))}
@@ -442,18 +463,18 @@ $('form').onsubmit=ev=>{ev.preventDefault();
 /* Real camera capture. Gemini can read the label when an API key is configured. */
 let photoData=null;
 $('photo').onclick=()=>{$('photoFile').click()};
-$('photoFile').onchange=()=>{const file=$('photoFile').files&&$('photoFile').files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const canvas=document.createElement('canvas'),scale=Math.min(1,1280/Math.max(img.width,img.height));canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);photoData=canvas.toDataURL('image/jpeg',.82).split(',')[1];$('photoPreview').src=canvas.toDataURL('image/jpeg',.82);$('photoPreview').hidden=false;$('analyzePhoto').hidden=false;$('photoStatus').textContent='Photo ready. You can identify the label with AI.'};img.src=reader.result};reader.readAsDataURL(file)};
-$('analyzePhoto').onclick=async()=>{if(!photoData)return;if(!get(KEYSLOT)){$('setup').open=true;$('photoStatus').textContent='Add your Gemini API key in AI setup first.';return}const b=$('analyzePhoto');b.disabled=true;$('photoStatus').textContent='Reading photo...';try{const out=await ai('Read the product name from this medicine or grocery photo. Return JSON only: {"name":"best readable product name","section":"medicine or grocery"}. If uncertain, return an empty name.',photoData);if(!out.name){$('photoStatus').textContent='Could not read the label. Retake a clearer photo or enter the name manually.';return}const s=out.section==='grocery'?'grocery':'medicine';$('photoStatus').textContent='Identified: '+out.name;openForm(null,out.name);$('sec').value=s;labels()}catch(e){$('photoStatus').textContent=e.message}finally{b.disabled=false}};
-$('formVoice').onclick=()=>{sec=$('sec').value;show('voice');listen('cmd')};
-$('toVoice').onclick=()=>{endConfirm();$('heard').textContent='';$('reply').textContent=t('ask');show('voice');if(window.Android&&get(KEYSLOT))listen('cmd')};
-$('mic').onclick=$('topMic').onclick=()=>listen('cmd');
+$('photoFile').onchange=()=>{const file=$('photoFile').files&&$('photoFile').files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const canvas=document.createElement('canvas'),scale=Math.min(1,1280/Math.max(img.width,img.height));canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);const thumbScale=Math.min(1,360/Math.max(img.width,img.height)),thumb=document.createElement('canvas');thumb.width=Math.max(1,Math.round(img.width*thumbScale));thumb.height=Math.max(1,Math.round(img.height*thumbScale));thumb.getContext('2d').drawImage(img,0,0,thumb.width,thumb.height);const thumbUrl=thumb.toDataURL('image/jpeg',.58);photoData=thumbUrl.split(',')[1];$('photoPreview').src=thumbUrl;$('photoPreview').hidden=false;$('analyzePhoto').hidden=false;$('photoStatus').textContent='Photo ready. You can identify the label with AI.'};img.src=reader.result};reader.readAsDataURL(file)};
+$('analyzePhoto').onclick=async()=>{if(!photoData)return;if(!get(KEYSLOT)){$('setup').open=true;$('photoStatus').textContent='Add your Gemini API key in AI setup first.';return}const b=$('analyzePhoto');b.disabled=true;$('photoStatus').textContent='Reading photo...';try{const out=await ai('Read the product name from this medicine or grocery photo. Return JSON only: {"name":"best readable product name","section":"medicine or grocery"}. If uncertain, return an empty name.',photoData);if(!out.name){$('photoStatus').textContent='Could not read the label. Retake a clearer photo or enter the name manually.';return}const s=out.section==='grocery'?'grocery':'medicine',savedPhoto=$('photoPreview').src,savedData=photoData;$('photoStatus').textContent='Identified: '+out.name;openForm(null,out.name);$('sec').value=s;photoData=savedData;$('photoPreview').src=savedPhoto;$('photoPreview').hidden=false;labels()}catch(e){$('photoStatus').textContent=e.message}finally{b.disabled=false}};
+$('formVoice').onclick=()=>{sec=$('sec').value;show('voice')};
+$('toVoice').onclick=()=>{endConfirm();$('heard').textContent='';$('reply').textContent=t('ask');show('voice')};
+
 $('qMic').onclick=()=>listen('search');
 $('toAdd').onclick=()=>openForm();
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('home'));
 $('q').oninput=render;
 $('show').onchange=()=>{filter=$('show').value;render()};
 $('up').onclick=()=>goBack();
-$('newSec').onclick=()=>{$('secForm').hidden=false;$('secName').focus()};
+$('newSec').onclick=()=>{$('secForm').hidden=false;$('secName').value='';};
 $('cancelSec').onclick=()=>{$('secForm').reset();$('secForm').hidden=true};
 $('secName').addEventListener('keydown',e=>{if(e.key==='Escape'){$('secForm').reset();$('secForm').hidden=true}});
 $('secForm').onsubmit=e=>{e.preventDefault();const name=$('secName').value.trim();if(!name)return;
@@ -468,4 +489,5 @@ $('testKey').onclick=async()=>{const k=$('key').value.trim();if(k&&!put(KEYSLOT,
 $('getKey').onclick=()=>{if(window.Android?.openUrl)window.Android.openUrl('https://aistudio.google.com/app/apikey');else window.open('https://aistudio.google.com/app/apikey','_blank')};
 $('removeKey').onclick=()=>{try{localStorage.removeItem(KEYSLOT)}catch(e){}$('keyState').textContent=t('nokey')};
 lang();
+if(!('MediaRecorder' in window)||!navigator.mediaDevices?.getUserMedia){$('mic').disabled=true;$('recordStatus').textContent='Is device par in-app voice recording supported nahi. Text chat use karein.'}
 </script>
