@@ -92,6 +92,8 @@ jobs:
           import android.os.Bundle;
           import android.provider.MediaStore;
           import android.speech.RecognizerIntent;
+          import android.speech.SpeechRecognizer;
+          import android.speech.RecognitionListener;
           import androidx.core.content.FileProvider;
           import android.speech.tts.TextToSpeech;
           import android.webkit.JavascriptInterface;
@@ -118,6 +120,7 @@ jobs:
               private Uri cameraUri;
               private File cameraFile;
               private PermissionRequest pendingAudioRequest;
+              private SpeechRecognizer speechRecognizer;
 
               @Override
               protected void onCreate(Bundle state) {
@@ -204,7 +207,8 @@ jobs:
               @Override
               protected void onDestroy() {
                   if (fileCallback != null) { fileCallback.onReceiveValue(null); fileCallback = null; }
-                  tts.shutdown();
+                  stopSpeechRecognizer();
+                  if (tts != null) tts.shutdown();
                   super.onDestroy();
               }
 
@@ -248,19 +252,47 @@ jobs:
                   @JavascriptInterface
                   public void listen(final String lang) {
                       runOnUiThread(() -> {
-                          tts.stop();
-                          Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-                          i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-                          i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
-                          i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak your command");
-                          i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
-                          i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
                           try {
-                              startActivityForResult(i, 1);
+                              if (tts != null) tts.stop();
+                              if (!SpeechRecognizer.isRecognitionAvailable(MainActivity.this)) {
+                                  js("onSpeechError(9)");
+                                  return;
+                              }
+                              stopSpeechRecognizer();
+                              speechRecognizer = SpeechRecognizer.createSpeechRecognizer(MainActivity.this);
+                              speechRecognizer.setRecognitionListener(new RecognitionListener() {
+                                  @Override public void onReadyForSpeech(Bundle params) {}
+                                  @Override public void onBeginningOfSpeech() {}
+                                  @Override public void onRmsChanged(float rmsdB) {}
+                                  @Override public void onBufferReceived(byte[] buffer) {}
+                                  @Override public void onEndOfSpeech() {}
+                                  @Override public void onError(int error) { js("onSpeechError(" + error + ")"); stopSpeechRecognizer(); }
+                                  @Override public void onResults(Bundle results) {
+                                      ArrayList<String> words = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                                      if (words != null && !words.isEmpty()) js("onSpeech(" + JSONObject.quote(words.get(0)) + ")");
+                                      stopSpeechRecognizer();
+                                  }
+                                  @Override public void onPartialResults(Bundle results) {}
+                                  @Override public void onEvent(int eventType, Bundle params) {}
+                              });
+                              Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                              intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                              intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+                              intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+                              intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+                              speechRecognizer.startListening(intent);
                           } catch (Exception e) {
-                              Toast.makeText(MainActivity.this, "Install or enable the Google app for voice input", Toast.LENGTH_LONG).show();
+                              js("onSpeechError(9)");
+                              stopSpeechRecognizer();
                           }
                       });
+                  }
+
+                  private void stopSpeechRecognizer() {
+                      if (speechRecognizer != null) {
+                          speechRecognizer.destroy();
+                          speechRecognizer = null;
+                      }
                   }
 
                   @JavascriptInterface
