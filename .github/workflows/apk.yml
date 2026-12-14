@@ -29,6 +29,9 @@ jobs:
           rootProject.name = 'DawaStock'
           include ':app'
           END
+          cat > android/gradle.properties <<'END'
+          android.useAndroidX=true
+          END
           cat > android/app/build.gradle <<'END'
           plugins { id 'com.android.application' version '8.5.2' }
           android {
