@@ -1,4 +1,4 @@
-name: Build APK
+name: Build Dawa Stock APK
 on: [push, workflow_dispatch]
 permissions:
   contents: write
