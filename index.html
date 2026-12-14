@@ -174,7 +174,7 @@ assist:['Voice Assistant','Voice Assistant','وائس اسسٹنٹ'],
 ask:['What should I do?','Bolein, kya karun?','بتائیں، کیا کروں؟'],
 yes:['Yes','Haan','ہاں'],no:['No','Nahi','نہیں'],undo:['Undo last change','Wapas karein','واپس کریں'],type:['or type here','ya yahan likhein','یا یہاں لکھیں'],
 tip:['Tip: you can speak Urdu or English','Tip: Urdu ya English mein bol sakte hain','اردو یا انگلش میں بول سکتے ہیں'],
-setup:['AI setup','AI setup','اے آئی سیٹ اپ'],keyinfo:['Get a free Gemini API key at aistudio.google.com/app/apikey. Paste it below. Stored on this phone only. Internet is required for AI.','Free Gemini API key aistudio.google.com/app/apikey se lein aur neeche paste karein. Sirf is phone par save hogi. AI ke liye internet chahiye.','مفت Gemini API key یہاں سے لیں: aistudio.google.com/app/apikey۔ نیچے پیسٹ کریں۔ صرف اس فون میں محفوظ ہوگی۔ انٹرنیٹ ضروری ہے۔'],
+setup:['AI setup','AI setup','اے آئی سیٹ اپ'],keyinfo:['Get a free Gemini API key at aistudio.google.com/app/apikey. Paste it below and save. It stays on this phone. Gemini and photo reading need internet; basic stock commands work offline.','Free Gemini API key aistudio.google.com/app/apikey se lein, paste karke save karein. Key isi phone par rahegi. Gemini aur photo reading ke liye internet chahiye; basic stock commands offline chalenge.','مفت Gemini API key یہاں سے لیں، نیچے پیسٹ کرکے محفوظ کریں۔ یہ اسی فون میں رہے گی۔ Gemini اور تصویر پڑھنے کے لیے انٹرنیٹ ضروری ہے؛ بنیادی اسٹاک کمانڈز آف لائن چلیں گی۔'],
 remove:['Remove key','Key hatayein','کی ہٹائیں'],saved:['A key is saved.','Key save hai.','کی محفوظ ہے۔'],nokey:['No key saved. Only search works.','Key nahi hai. Sirf search chalegi.','کی نہیں۔ صرف تلاش چلے گی۔'],
 isIt:['Is this {n}?','Kya ye {n} hai?','کیا یہ {n} ہے؟'],delQ:['Delete {n}?','{n} delete karein?','{n} حذف کریں؟'],
 found:['{n} found','{n} mile','{n} ملے'],think:['Thinking...','Soch raha hoon...','سوچ رہا ہوں...'],done:['Done','Ho gaya','ہو گیا'],
@@ -284,15 +284,15 @@ function lang(){
 }
 function show(id){screen=id;confirmId=null;['home','add','voice'].forEach(s=>$(s).hidden=s!==id);scrollTo(0,0);render()}
 window.goBack=()=>{if(screen!=='home'){show('home');return true}if(sec){sec=null;$('q').value='';render();return true}return false};
-function say(text){$('reply').textContent=text;window.Android?.speak(text,L===2?'ur':'en')}
-function confirmAsk(q,yes,no){$('reply').textContent=q;window.Android?.speak(q,L===2?'ur':'en');onYes=yes;onNo=no;$('confirm').hidden=false}
+function say(text){$('reply').textContent=text;window.Android?.speak(text,L===0?'en':'ur')}
+function confirmAsk(q,yes,no){$('reply').textContent=q;window.Android?.speak(q,L===0?'en':'ur');onYes=yes;onNo=no;$('confirm').hidden=false}
 function endConfirm(){$('confirm').hidden=true;onYes=onNo=null}
 $('yes').onclick=()=>{const f=onYes;endConfirm();f&&f()};
 $('no').onclick=()=>{const f=onNo;endConfirm();f&&f()};
 function listen(mode){
   voiceMode=mode;
   if(!window.Android){show('voice');return say(t('noVoice'))}
-  window.Android.listen(L===2?'ur-PK':'en-IN');
+  window.Android.listen(L===0?'en-IN':'ur-PK');
 }
 window.onSpeech=text=>{if(!text)return;if(voiceMode==='search'){$('q').value=text.replace(/^(search for|search|find|show me|show)\s+/i,'').replace(/[.?!۔]+$/,'');show('home')}else{show('voice');run(text)}};
 /* search commands work without AI */
@@ -301,7 +301,7 @@ function localCommand(text){
   const clean=raw.toLowerCase().replace(/^(?:please\s+|kya\s+|do we have\s+|have we got\s+|is there\s+|ghar mein\s+|ghar me\s+|stock mein\s+)/i,'').replace(/\s*(?:ghar mein hai|ghar me hai|maujood hai|available hai|available|at home|hai|hain)\??$/i,'').trim();
   if(!clean)return false;
   if(/^(?:how many|count|total|kitni|kitne|stock count|items count)/i.test(clean)){say(t('countReply',String(list.length)));return true}
-  const add=raw.match(/^(?:add|add item|naya item|nayi cheez|dawa add karo|cheez add karo)\s+(.+)$/i);
+  const add=raw.match(/^(?:add item|add|naya item|nayi cheez|dawa add karo|cheez add karo)\s+(.+)$/i);
   if(add){
     let name=add[1].trim(),target=null;
     for(const x of secs){const n=secName(x.id).toLowerCase();const lower=name.toLowerCase();if(lower.endsWith(' to '+n)||lower.endsWith(' in '+n)){const cut=lower.endsWith(' to '+n)?n.length+4:n.length+4;name=name.slice(0,name.length-cut).trim();target=x.id;break}}
