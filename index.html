@@ -80,7 +80,8 @@ main{max-width:600px}
 .tile{width:100%;aspect-ratio:auto;min-height:88px;flex-direction:row;justify-content:flex-start;text-align:left;border:1px solid #e4eae7;border-radius:14px;padding:14px 40px 14px 14px;box-shadow:0 2px 8px #17252d08;font-weight:650}
 .tile i{width:42px;height:42px;border-radius:12px;font-size:18px}
 .tile small{margin-left:auto;font-size:11px}
-.section-remove{position:absolute;right:7px;top:7px;width:27px;height:27px;padding:0;border:0;border-radius:8px;background:#f0f3f2;color:#687780;font-size:18px;z-index:2}
+.section-remove{position:absolute;right:7px;top:7px;min-width:54px;height:27px;padding:0 7px;border:1px solid #f0d4d4;border-radius:8px;background:#fff5f5;color:#a52d2d;font-size:11px;font-weight:700;z-index:2}
+.key-entry{display:flex;align-items:center;gap:8px}.key-entry input{min-width:0;flex:1}
 .card{border:1px solid #e5eae8;box-shadow:0 2px 8px #17252d08;border-radius:14px;overflow:hidden}
 .head{border-radius:0;padding:14px}
 .ico{border-radius:12px}
@@ -145,7 +146,7 @@ input,select{border-color:#d9e1de;border-radius:11px}
     <button id="undo" hidden data-t="undo"></button>
     <form id="cmd" class="row" style="flex-wrap:nowrap;margin-top:14px"><input id="text" data-p="type" autocomplete="off" style="min-width:0"><button class="fill" id="send">➤</button></form>
     <p class="mu" data-t="tip"></p>
-    <details id="setup"><summary data-t="setup"></summary><p class="mu" data-t="keyinfo"></p><button type="button" id="getKey">Get Gemini API key</button><input id="key" type="password" autocomplete="off" aria-label="API key"><div class="row" style="margin-top:8px"><button class="fill" id="saveKey" data-t="save"></button><button id="removeKey" data-t="remove"></button></div><p class="mu" id="keyState"></p></details>
+    <details id="setup"><summary data-t="setup">Connect AI (Gemini)</summary><p class="mu" data-t="keyinfo"></p><button type="button" id="getKey">1. Get free Gemini API key</button><label for="key">2. Paste your API key here</label><div class="row key-entry"><input id="key" type="password" autocomplete="off" aria-label="Gemini API key" placeholder="Paste Gemini API key"><button type="button" id="toggleKey">Show</button></div><div class="row" style="margin-top:8px"><button class="fill" id="saveKey" data-t="save"></button><button type="button" id="testKey">Test connection</button><button id="removeKey" data-t="remove"></button></div><p class="mu" id="keyState"></p></details>
   </div>
 </section>
 </main>
@@ -181,7 +182,8 @@ fail:['Could not save.','Save nahi hua.','محفوظ نہیں ہوا۔'],part:['
 net:['No internet.','Internet nahi hai.','انٹرنیٹ نہیں ہے۔'],aiErr:['AI error. Check your key or try later.','AI error. Key check karein ya baad mein koshish karein.','اے آئی خرابی۔ کی چیک کریں۔'],
 noVoice:['Voice works only in the installed app.','Voice sirf installed app mein chalti hai.','آواز صرف ایپ میں چلتی ہے۔'],
 needName:['Enter the name.','Naam likhein.','نام لکھیں۔'],needQty:['Enter quantity as numbers.','Tadaad number mein likhein.','تعداد ہندسوں میں لکھیں۔'],
-meant:['Did you mean {n}?','Kya aap ka matlab {n} hai?','کیا آپ کا مطلب {n} ہے؟']};
+meant:['Did you mean {n}?','Kya aap ka matlab {n} hai?','کیا آپ کا مطلب {n} ہے؟'],
+countReply:['You have {n} saved items.','Aap ke stock mein {n} items hain.','آپ کے سٹاک میں {n} چیزیں ہیں۔']};
 const KEY='dawa_stock_v1',KEYSLOT='dawa_ai_key',M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const $=id=>document.getElementById(id);
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -217,6 +219,20 @@ function usePieces(m,d){let loose=(m.loose||0)+d,qty=m.qty;while(loose<0&&qty>0&
 function forget(){before=null;$('undo').hidden=true}
 const ICON={'medicine': '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10.5 20.5 10-10a5 5 0 0 0-7-7l-10 10a5 5 0 0 0 7 7ZM8.5 8.5l7 7"/></svg>', 'grocery': '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18l-2 11H5L3 9ZM8 9l4-6 4 6"/></svg>'};
 const COLORS=['#2e9b5e','#1976d2','#d9730d','#8e44ad','#c2477f','#00838f'];
+function deleteSection(id){
+  if(['medicine','grocery'].includes(id))return;
+  const name=secName(id),count=list.filter(m=>m.section===id).length;
+  if(!confirm('Delete section "'+name+'"'+(count?' and its '+count+' saved items':'')+'?'))return;
+  const oldSecs=secs,oldList=list;
+  secs=secs.filter(x=>x.id!==id);list=list.filter(m=>m.section!==id);
+  if(!put('dawa_sections',JSON.stringify(secs))||!store()){
+    secs=oldSecs;list=oldList;put('dawa_sections',JSON.stringify(secs));store();
+    alert('Could not save. Nothing was deleted.');return;
+  }
+  if(sec===id)sec=null;
+  if(openId&&!list.some(m=>m.id===openId))openId=null;
+  render();
+}
 function render(){
   const q=$('q').value.trim().toLowerCase(),home=!sec;
   $('title').textContent=home?t('app'):secName(sec);$('up').hidden=home;$('show').hidden=home;
@@ -226,7 +242,7 @@ function render(){
     ic.style.setProperty('--c',COLORS[i%6]);if(ICON[x.id])ic.innerHTML=ICON[x.id];else ic.textContent=secName(x.id)[0].toUpperCase();
     b.append(ic,el('span',secName(x.id)),el('small',list.filter(m=>m.section===x.id).length+' '+t('items')));
     wrap.append(b);
-    if(!['medicine','grocery'].includes(x.id))wrap.append(btn('×',()=>{const count=list.filter(m=>m.section===x.id).length;if(!confirm('Delete section "'+secName(x.id)+'"'+(count?' and its '+count+' saved items':'')+'?'))return;secs=secs.filter(v=>v.id!==x.id);list=list.filter(m=>m.section!==x.id);put('dawa_sections',JSON.stringify(secs));store();render()},'section-remove','Delete section'));
+    if(!['medicine','grocery'].includes(x.id))wrap.append(btn('Delete',()=>deleteSection(x.id),'section-remove','Delete section '+secName(x.id)));
     tiles.append(wrap)});
   const box=$('list');box.textContent='';
   if(home&&!q)return;
@@ -281,16 +297,49 @@ function listen(mode){
 window.onSpeech=text=>{if(!text)return;if(voiceMode==='search'){$('q').value=text.replace(/^(search for|search|find|show me|show)\s+/i,'').replace(/[.?!۔]+$/,'');show('home')}else{show('voice');run(text)}};
 /* search commands work without AI */
 function localCommand(text){
-  const raw=text.trim(),clean=raw.replace(/^(?:kya|do we have|have we got|is there|ghar mein)\s*/i,'').replace(/\s*(?:ghar mein hai|maujood hai|available hai|available|at home|hai|hain)\??$/i,'').replace(/[?!۔]+$/,'').trim();
-  const m=clean.match(/^(?:search for|search|find|show me|show|dhoondo|khojo)\s+(.+)$/i);
-  const q=m?m[1].toLowerCase():clean.toLowerCase();
-  const f={'all':'all','expired':'expired','out of stock':'out'}[q];
-  if(f){sec=sec||'medicine';filter=f;$('show').value=f;$('q').value='';show('home');return true}
-  const question=clean!==raw.replace(/[?!۔]+$/,'').trim();
+  const raw=text.trim().replace(/[?!۔]+$/,'');
+  const clean=raw.toLowerCase().replace(/^(?:please\s+|kya\s+|do we have\s+|have we got\s+|is there\s+|ghar mein\s+|ghar me\s+|stock mein\s+)/i,'').replace(/\s*(?:ghar mein hai|ghar me hai|maujood hai|available hai|available|at home|hai|hain)\??$/i,'').trim();
+  if(!clean)return false;
+  if(/^(?:how many|count|total|kitni|kitne|stock count|items count)/i.test(clean)){say(t('countReply',String(list.length)));return true}
+  const add=raw.match(/^(?:add|add item|naya item|nayi cheez|dawa add karo|cheez add karo)\s+(.+)$/i);
+  if(add){
+    let name=add[1].trim(),target=null;
+    for(const x of secs){const n=secName(x.id).toLowerCase();const lower=name.toLowerCase();if(lower.endsWith(' to '+n)||lower.endsWith(' in '+n)){const cut=lower.endsWith(' to '+n)?n.length+4:n.length+4;name=name.slice(0,name.length-cut).trim();target=x.id;break}}
+    if(!target&&/\b(?:medicine|medicines|dawa|dawai)\b/i.test(name)){target='medicine';name=name.replace(/\b(?:medicine|medicines|dawa|dawai)\b/ig,'').trim()}
+    if(!target&&/\b(?:grocery|groceries|ration|rashan)\b/i.test(name)){target='grocery';name=name.replace(/\b(?:grocery|groceries|ration|rashan)\b/ig,'').trim()}
+    if(!name)return false;
+    sec=target||sec||'grocery';openForm(null,name);
+    $('err').textContent=L===0?'Enter quantity and expiry (for medicines), then Save.':L===1?'Quantity aur expiry (dawa ke liye) bhar kar Save karein.':'تعداد اور دوا کی میعاد درج کرکے محفوظ کریں۔';
+    return true;
+  }
+  const del=raw.match(/^(?:delete|remove|hatao|khatam karo)\s+(?:item\s+)?(.+)$/i);
+  if(del){
+    const hits=list.filter(x=>searchMatches(x,del[1].trim().toLowerCase()));
+    if(hits.length===1){const item=hits[0];confirmAsk(t('delQ',item.name),()=>{
+      const snap=JSON.stringify(list);list=list.filter(x=>x.id!==item.id);
+      if(store()){before=snap;$('undo').hidden=false;say(t('done'));render()}else{list=JSON.parse(snap);say(t('fail'))}
+    },()=>say(t('ask')))}
+    else{sec=null;$('q').value=del[1];show('home');say(hits.length?'More than one match. Choose the correct item first.':t('none'))}
+    return true;
+  }
+  const change=raw.match(/^(increase|decrease|plus|minus|barhao|barha do|kam karo)\s+(.+?)\s+(?:by|se)\s+(\d+)(?:\s+(?:strips?|packs?|items?))?$/i);
+  if(change){
+    const hits=list.filter(x=>searchMatches(x,change[2].trim().toLowerCase()));
+    if(hits.length===1){const item=hits[0],delta=Number(change[3])*(/^(?:decrease|minus|kam)/i.test(change[1])?-1:1),snap=JSON.stringify(list);
+      if(item.qty+delta<0){say(t('needQty'));return true}item.qty+=delta;
+      if(store()){before=snap;$('undo').hidden=false;say(t('done'));render()}else{list=JSON.parse(snap);say(t('fail'))}}
+    else{sec=null;$('q').value=change[2];show('home');say(hits.length?'More than one match. Choose the correct item first.':t('none'))}
+    return true;
+  }
+  const filterMatch=clean.match(/^(all|expired|out of stock|finished|khatam|expire|expiring soon)$/i);
+  if(filterMatch){const v=filterMatch[1].toLowerCase(),f=/expired|expire/.test(v)?'expired':/out|finished|khatam/.test(v)?'out':'all';sec=sec||'medicine';filter=f;$('show').value=f;$('q').value='';show('home');return true}
+  const search=clean.match(/^(?:search for|search|find|show me|show|dhoondo|khojo|check|check stock of)\s+(.+)$/i);
+  const q=(search?search[1]:clean).toLowerCase().replace(/\b(?:hai|hain|available|at home|ghar mein|ghar me|maujood)\b/g,'').trim();
+  if(!q)return false;
   const hits=list.filter(x=>searchMatches(x,q));
-  if(!m&&!question&&!hits.length)return false;
+  if(!search&&!hits.length&&!/\b(?:do we have|have we got|is there|kya|ghar mein|ghar me)\b/i.test(raw))return false;
   sec=null;$('q').value=q;filter='all';show('home');
-  if(question)say(hits.length?t('found',hits.length+' '+t('items')):t('none'));
+  if(/\b(?:do we have|have we got|is there|kya|ghar mein|ghar me|check)\b/i.test(raw))say(hits.length?t('found',String(hits.length)+' '+t('items')):t('none'));
   return true;
 }
 /* AI */
@@ -406,13 +455,16 @@ $('show').onchange=()=>{filter=$('show').value;render()};
 $('up').onclick=()=>goBack();
 $('newSec').onclick=()=>{$('secForm').hidden=false;$('secName').focus()};
 $('cancelSec').onclick=()=>{$('secForm').reset();$('secForm').hidden=true};
+$('secName').addEventListener('keydown',e=>{if(e.key==='Escape'){$('secForm').reset();$('secForm').hidden=true}});
 $('secForm').onsubmit=e=>{e.preventDefault();const name=$('secName').value.trim();if(!name)return;
   if(!secs.some(x=>secName(x.id).toLowerCase()===name.toLowerCase())){const next=[...secs,{id:'s'+Date.now(),name}];if(!put('dawa_sections',JSON.stringify(next)))return;secs=next}
   $('secName').value='';$('secForm').hidden=true;render()};
 $('cmd').onsubmit=e=>{e.preventDefault();run($('text').value.trim())};
 $('undo').onclick=()=>{if(!before)return;list=JSON.parse(before);store();forget();endConfirm();say(t('done'));render()};
 $('lang').onchange=()=>{L=+$('lang').value;put('dawa_lang',L);lang()};
-$('saveKey').onclick=()=>{const k=$('key').value.trim();if(k&&put(KEYSLOT,k)){$('key').value='';$('setup').open=false;$('keyState').textContent=t('saved')}};
+$('saveKey').onclick=()=>{const k=$('key').value.trim();if(!k){$('keyState').textContent='Paste your Gemini API key first.';return}if(put(KEYSLOT,k)){$('key').value='';$('keyState').textContent=t('saved')}else $('keyState').textContent='Could not save the key on this device.'};
+$('toggleKey').onclick=()=>{const visible=$('key').type==='password';$('key').type=visible?'text':'password';$('toggleKey').textContent=visible?'Hide':'Show'};
+$('testKey').onclick=async()=>{const k=$('key').value.trim();if(k&&!put(KEYSLOT,k)){$('keyState').textContent='Could not save the key.';return}if(!get(KEYSLOT)){$('keyState').textContent='Paste and save your Gemini API key first.';return}const b=$('testKey');b.disabled=true;$('keyState').textContent='Testing Gemini connection…';try{const out=await ai('Return JSON only: {"ok":true,"reply":"Connected"}');$('keyState').textContent=out.ok?'Gemini connected successfully.':'Gemini replied, but the test response was unexpected.'}catch(e){$('keyState').textContent='Connection failed: '+e.message}finally{b.disabled=false}};
 $('getKey').onclick=()=>{if(window.Android?.openUrl)window.Android.openUrl('https://aistudio.google.com/app/apikey');else window.open('https://aistudio.google.com/app/apikey','_blank')};
 $('removeKey').onclick=()=>{try{localStorage.removeItem(KEYSLOT)}catch(e){}$('keyState').textContent=t('nokey')};
 lang();
