@@ -1,4 +1,5 @@
 name: Build Dawa Stock APK
+# Build from the latest inventory and hybrid voice changes.
 on: [push, workflow_dispatch]
 permissions:
   contents: write
