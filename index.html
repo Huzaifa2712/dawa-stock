@@ -145,7 +145,7 @@ input,select{border-color:#d9e1de;border-radius:11px}
     <button id="undo" hidden data-t="undo"></button>
     <form id="cmd" class="row" style="flex-wrap:nowrap;margin-top:14px"><input id="text" data-p="type" autocomplete="off" style="min-width:0"><button class="fill" id="send">➤</button></form>
     <p class="mu" data-t="tip"></p>
-    <details id="setup"><summary data-t="setup"></summary><p class="mu" data-t="keyinfo"></p><input id="key" type="password" autocomplete="off" aria-label="API key"><div class="row" style="margin-top:8px"><button class="fill" id="saveKey" data-t="save"></button><button id="removeKey" data-t="remove"></button></div><p class="mu" id="keyState"></p></details>
+    <details id="setup"><summary data-t="setup"></summary><p class="mu" data-t="keyinfo"></p><button type="button" id="getKey">Get Gemini API key</button><input id="key" type="password" autocomplete="off" aria-label="API key"><div class="row" style="margin-top:8px"><button class="fill" id="saveKey" data-t="save"></button><button id="removeKey" data-t="remove"></button></div><p class="mu" id="keyState"></p></details>
   </div>
 </section>
 </main>
@@ -410,6 +410,7 @@ $('cmd').onsubmit=e=>{e.preventDefault();run($('text').value.trim())};
 $('undo').onclick=()=>{if(!before)return;list=JSON.parse(before);store();forget();endConfirm();say(t('done'));render()};
 $('lang').onchange=()=>{L=+$('lang').value;put('dawa_lang',L);lang()};
 $('saveKey').onclick=()=>{const k=$('key').value.trim();if(k&&put(KEYSLOT,k)){$('key').value='';$('setup').open=false;$('keyState').textContent=t('saved')}};
+$('getKey').onclick=()=>{if(window.Android?.openUrl)window.Android.openUrl('https://aistudio.google.com/app/apikey');else window.open('https://aistudio.google.com/app/apikey','_blank')};
 $('removeKey').onclick=()=>{try{localStorage.removeItem(KEYSLOT)}catch(e){}$('keyState').textContent=t('nokey')};
 lang();
 </script>
