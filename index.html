@@ -187,7 +187,7 @@ demo:['Capture a photo to identify the label with AI.','Photo lein, AI label par
 capture:['Capture Photo','Photo lo','تصویر لیں'],startv:['Start Voice','Bol kar batao','بول کر بتائیں'],
 section:['Section','Section','حصہ'],name:['Name','Naam','نام'],info:['Details (optional)','Tafseel (optional)','تفصیل (اختیاری)'],
 save:['Save','Save','محفوظ کریں'],local:['Saved locally on this phone','Phone mein hi save hota hai','فون میں ہی محفوظ'],
-assist:['Voice Assistant','Voice Assistant','وائس اسسٹنٹ'],
+assist:['AI Assistant','AI Assistant','اے آئی اسسٹنٹ'],
 ask:['What should I do?','Bolein, kya karun?','بتائیں، کیا کروں؟'],
 yes:['Yes','Haan','ہاں'],no:['No','Nahi','نہیں'],undo:['Undo last change','Wapas karein','واپس کریں'],type:['or type here','ya yahan likhein','یا یہاں لکھیں'],
 tip:['Tip: you can speak Urdu or English','Tip: Urdu ya English mein bol sakte hain','اردو یا انگلش میں بول سکتے ہیں'],
@@ -383,8 +383,9 @@ Recent: ${JSON.stringify(history.slice(-4))}
 Command: ${JSON.stringify(c)}
 Return only JSON {"reply":string,"actions":[]}. Actions:
 {"type":"add","section":"<section id>","name":string,"quantity":int,"unit":"tablet|capsule|strip|bottle|syrup|tube|cream|injection|bandage|box|piece|pack|sachet|roll|pair","month":int,"year":int}
-{"type":"change_packs"|"change_pieces","id":string,"delta":int}
-{"type":"set_packs"|"set_pieces"|"set_per_pack","id":string,"value":int}
+{"type":"change_quantity","id":string,"delta":int}
+{"type":"set_quantity","id":string,"value":int}
+{"type":"set_unit","id":string,"unit":string}
 {"type":"set_expiry","id":string,"month":int,"year":int}
 {"type":"rename","id":string,"name":string}
 {"type":"delete","id":string} (app asks the user to confirm)
@@ -396,6 +397,9 @@ function apply(actions){
     const m=list.find(x=>x.id===a.id),dated=int(a.month,1,12)&&int(a.year,2000,2100);
     if(a.type==='add'&&typeof a.name==='string'&&a.name.trim()&&int(a.quantity??0,0,9999)&&UNIT_OPTIONS.includes(a.unit||'tablet')&&secs.some(x=>x.id===a.section)){
       list.push({id:Date.now()+'-'+list.length,section:a.section,name:a.name.trim(),info:'',unit:a.unit||'tablet',qty:a.quantity??0,loose:0,per:0,month:dated?a.month-1:0,year:dated?a.year:0});changed++}
+    else if(m&&a.type==='change_quantity'&&int(a.delta,-9999,9999)&&m.qty+a.delta>=0){m.qty+=a.delta;changed++}
+    else if(m&&a.type==='set_quantity'&&int(a.value,0,9999)){m.qty=a.value;changed++}
+    else if(m&&a.type==='set_unit'&&UNIT_OPTIONS.includes(a.unit)){m.unit=a.unit;changed++}
     else if(m&&a.type==='change_packs'&&int(a.delta,-9999,9999)&&m.qty+a.delta>=0){m.qty+=a.delta;changed++}
     else if(m&&a.type==='change_pieces'&&int(a.delta,-9999,9999)&&usePieces(m,a.delta))changed++;
     else if(m&&a.type==='set_packs'&&int(a.value,0,9999)){m.qty=a.value;changed++}
@@ -465,7 +469,7 @@ $('photoFile').onchange=()=>{const file=$('photoFile').files&&$('photoFile').fil
 $('analyzePhoto').onclick=async()=>{if(!photoData)return;if(!get(KEYSLOT)){$('setup').open=true;$('photoStatus').textContent='Add your Gemini API key in AI setup first.';return}const b=$('analyzePhoto');b.disabled=true;$('photoStatus').textContent='Reading photo...';try{const out=await ai('Read the product name from this medicine or grocery photo. Return JSON only: {"name":"best readable product name","section":"medicine or grocery"}. If uncertain, return an empty name.',photoData);if(!out.name){$('photoStatus').textContent='Could not read the label. Retake a clearer photo or enter the name manually.';return}const s=out.section==='grocery'?'grocery':'medicine',savedPhoto=$('photoPreview').src,savedData=photoData;$('photoStatus').textContent='Identified: '+out.name;openForm(null,out.name);$('sec').value=s;photoData=savedData;$('photoPreview').src=savedPhoto;$('photoPreview').hidden=false;labels()}catch(e){$('photoStatus').textContent=e.message}finally{b.disabled=false}};
 $('formVoice').onclick=()=>{sec=$('sec').value;show('voice')};
 $('toVoice').onclick=()=>{endConfirm();$('heard').textContent='';$('reply').textContent=t('ask');show('voice')};
-$('topMic').onclick=()=>listen('cmd');
+
 $('qMic').onclick=()=>listen('search');
 $('toAdd').onclick=()=>openForm();
 document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('home'));
