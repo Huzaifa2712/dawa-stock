@@ -225,7 +225,7 @@ jobs:
           END
       - name: Validate app JavaScript
         run: |
-          sed -n '/<script>/,/<\\/script>/p' index.html | sed '1d;$d' > /tmp/dawa-app.js
+          sed -n '/<script>/,/<\/script>/p' index.html | sed '1d;$d' > /tmp/dawa-app.js
           node --check /tmp/dawa-app.js
       - name: Build
         run: gradle -p android assembleDebug
