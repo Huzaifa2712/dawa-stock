@@ -328,7 +328,7 @@ function localCommand(text){
     if(!target&&/\b(?:grocery|groceries|ration|rashan)\b/i.test(name)){target='grocery';name=name.replace(/\b(?:grocery|groceries|ration|rashan)\b/ig,'').trim()}
     if(!name)return false;
     sec=target||sec||'grocery';openForm(null,name);
-    $('err').textContent=L===0?'Enter quantity and expiry (for medicines), then Save.':L===1?'Quantity aur expiry (dawa ke liye) bhar kar Save karein.':'تعداد اور دوا کی میعاد درج کرکے محفوظ کریں۔';
+    $('err').textContent=L===0?'Enter quantity and choose a unit, then Save.':L===1?'Quantity aur unit select karke Save karein.':'تعداد اور دوا کی میعاد درج کرکے محفوظ کریں۔';
     return true;
   }
   const del=raw.match(/^(?:delete|remove|hatao|khatam karo)\s+(?:item\s+)?(.+)$/i);
@@ -375,21 +375,19 @@ async function ai(text,imageData=null,mimeType='image/jpeg'){
   try{const d=JSON.parse(r.body),o=d.candidates[0].content.parts.map(p=>p.text||'').join('');return JSON.parse(o.slice(o.indexOf('{'),o.lastIndexOf('}')+1))}
   catch(e){throw new Error(t('aiErr'))}
 }
-const prompt=c=>`You are the conversational stock assistant inside Dawa Stock. You can answer questions and operate the user's inventory. Sections (id: name): ${secs.map(x=>x.id+': '+secName(x.id)).join(', ')}. Currently open: ${sec||'none'}. Today is ${new Date().toDateString()}. User may speak English, Urdu or Roman Urdu with mistakes. Reply in ${['English','Roman Urdu','Urdu script'][L]}. Keep replies short and helpful. Stock assistant instructions:  Sections (id: name): ${secs.map(x=>x.id+': '+secName(x.id)).join(', ')}. Currently open: ${sec||'none'}. The user checks it while shopping to avoid buying what is already at home. Today is ${new Date().toDateString()}.
-User speaks English, Urdu or Roman Urdu with mistakes; match and correct names and say what you corrected. If unsure or several match, ask and return no actions.
-Reply briefly in ${['English','Roman Urdu','Urdu script'][L]}.
-Stock (month 1-12, 0 = no expiry; each item has its own unit): ${JSON.stringify(list.map(m=>({id:m.id,section:m.section,name:m.name,info:m.info,quantity:m.qty,unit:m.unit||units(m.section)[0],month:m.year?m.month+1:0,year:m.year||0})))}
-Recent: ${JSON.stringify(history.slice(-4))}
-Command: ${JSON.stringify(c)}
-Return only JSON {"reply":string,"actions":[]}. Actions:
-{"type":"add","section":"<section id>","name":string,"quantity":int,"unit":"tablet|capsule|strip|bottle|syrup|tube|cream|injection|bandage|box|piece|pack|sachet|roll|pair","month":int,"year":int}
-{"type":"change_quantity","id":string,"delta":int}
-{"type":"set_quantity","id":string,"value":int}
-{"type":"set_unit","id":string,"unit":string}
-{"type":"set_expiry","id":string,"month":int,"year":int}
-{"type":"rename","id":string,"name":string}
-{"type":"delete","id":string} (app asks the user to confirm)
-Never guess name, quantity or unit; ask if missing. Expiry is optional for every item. No dosage or treatment advice.`;
+const prompt=c=>`You are Dawa Stock's friendly inventory assistant. Answer questions conversationally and carry out stock actions when requested. The user speaks English, Urdu or Roman Urdu and may make spelling or pronunciation mistakes. Understand intent without requiring exact wording. Reply in ${['English','Roman Urdu','Urdu script'][L]}, briefly and naturally. Sections: ${secs.map(x=>x.id+': '+secName(x.id)).join(', ')}. Current section: ${sec||'none'}. Date: ${new Date().toDateString()}.
+Current inventory (expiry month 1-12, year 0 means no expiry): ${JSON.stringify(list.map(m=>({id:m.id,section:m.section,name:m.name,info:m.info,quantity:m.qty+(m.loose||0),unit:m.unit||units(m.section)[0],month:m.year?m.month+1:0,year:m.year||0})))}
+Recent conversation: ${JSON.stringify(history.slice(-6))}
+User request: ${JSON.stringify(c)}
+Return JSON only: {"reply":"short helpful response","actions":[]}. Supported actions:
+{"type":"add","section":"section id","name":"item name","quantity":integer,"unit":"tablet|capsule|strip|bottle|syrup|tube|cream|injection|bandage|box|piece|pack|sachet|roll|pair","month":integer optional,"year":integer optional}
+{"type":"change_quantity","id":"item id","delta":integer}
+{"type":"set_quantity","id":"item id","value":integer}
+{"type":"set_unit","id":"item id","unit":"one supported unit"}
+{"type":"set_expiry","id":"item id","month":1-12,"year":2000-2100}
+{"type":"rename","id":"item id","name":"new name"}
+{"type":"delete","id":"item id"}
+Ask a follow-up instead of guessing a missing item name, quantity, unit or ambiguous match. Expiry is optional for every item. Confirm destructive actions through the app. Never give dosage or treatment advice.`;
 const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
 function apply(actions){
   const snap=JSON.stringify(list),dels=[];let changed=0,failed=0;
