@@ -155,6 +155,13 @@ jobs:
 
               class Bridge {
                   @JavascriptInterface
+                  public void openUrl(String url) {
+                      if ("https://aistudio.google.com/app/apikey".equals(url)) {
+                          startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                      }
+                  }
+
+                  @JavascriptInterface
                   public void listen(final String lang) {
                       runOnUiThread(() -> {
                           tts.stop();
