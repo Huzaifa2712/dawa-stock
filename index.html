@@ -376,7 +376,7 @@ async function ai(text,imageData=null,mimeType='image/jpeg'){
   catch(e){throw new Error(t('aiErr'))}
 }
 const prompt=c=>`You are Dawa Stock's friendly inventory assistant. Answer questions conversationally and carry out stock actions when requested. The user speaks English, Urdu or Roman Urdu and may make spelling or pronunciation mistakes. Understand intent without requiring exact wording. Reply in ${['English','Roman Urdu','Urdu script'][L]}, briefly and naturally. Sections: ${secs.map(x=>x.id+': '+secName(x.id)).join(', ')}. Current section: ${sec||'none'}. Date: ${new Date().toDateString()}.
-Current inventory (expiry month 1-12, year 0 means no expiry): ${JSON.stringify(list.map(m=>({id:m.id,section:m.section,name:m.name,info:m.info,quantity:m.qty+(m.loose||0),unit:m.unit||units(m.section)[0],month:m.year?m.month+1:0,year:m.year||0})))}
+Current inventory (expiry month 1-12, year 0 means no expiry): ${JSON.stringify(list.map(m=>({id:m.id,section:m.section,name:m.name,info:m.info,quantity:m.qty,loose:m.loose||0,unit:m.unit||(m.section==='medicine'?'strip':'pack'),month:m.year?m.month+1:0,year:m.year||0})))}
 Recent conversation: ${JSON.stringify(history.slice(-6))}
 User request: ${JSON.stringify(c)}
 Return JSON only: {"reply":"short helpful response","actions":[]}. Supported actions:
