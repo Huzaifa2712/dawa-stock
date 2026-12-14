@@ -21,13 +21,16 @@ jobs:
       - name: Create Android project
         run: |
           test -f index.html || { echo "index.html is missing in the repository"; exit 1; }
-          mkdir -p android/app/src/main/java/com/dawastock android/app/src/main/assets
+          mkdir -p android/app/src/main/java/com/dawastock android/app/src/main/assets android/app/src/main/res/xml
           cp index.html android/app/src/main/assets/
           cat > android/settings.gradle <<'END'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositories { google(); mavenCentral() } }
           rootProject.name = 'DawaStock'
           include ':app'
+          END
+          cat > android/gradle.properties <<'END'
+          android.useAndroidX=true
           END
           cat > android/app/build.gradle <<'END'
           plugins { id 'com.android.application' version '8.5.2' }
@@ -42,10 +45,14 @@ jobs:
                   versionName '1.${{ github.run_number }}'
               }
           }
+          dependencies {
+              implementation 'androidx.core:core:1.13.1'
+          }
           END
           cat > android/app/src/main/AndroidManifest.xml <<'END'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.INTERNET"/>
+            <uses-feature android:name="android.hardware.camera.any" android:required="false"/>
             <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
             <application android:allowBackup="false" android:label="Dawa Stock" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
               <activity android:name=".MainActivity" android:exported="true"
@@ -56,19 +63,39 @@ jobs:
                   <category android:name="android.intent.category.LAUNCHER"/>
                 </intent-filter>
               </activity>
+              <provider
+                  android:name="androidx.core.content.FileProvider"
+                  android:authorities="${applicationId}.provider"
+                  android:exported="false"
+                  android:grantUriPermissions="true">
+                <meta-data
+                    android:name="android.support.FILE_PROVIDER_PATHS"
+                    android:resource="@xml/file_paths"/>
+              </provider>
             </application>
           </manifest>
+          END
+          cat > android/app/src/main/res/xml/file_paths.xml <<'END'
+          <paths xmlns:android="http://schemas.android.com/apk/res/android">
+            <cache-path name="captured_images" path="images/"/>
+          </paths>
           END
           cat > android/app/src/main/java/com/dawastock/MainActivity.java <<'END'
           package com.dawastock;
           import android.app.Activity;
           import android.content.Intent;
+          import android.net.Uri;
           import android.os.Bundle;
+          import android.provider.MediaStore;
           import android.speech.RecognizerIntent;
+          import androidx.core.content.FileProvider;
           import android.speech.tts.TextToSpeech;
           import android.webkit.JavascriptInterface;
           import android.webkit.WebView;
+          import android.webkit.WebChromeClient;
+          import android.webkit.ValueCallback;
           import android.widget.Toast;
+          import java.io.File;
           import java.io.InputStream;
           import java.io.OutputStream;
           import java.net.HttpURLConnection;
@@ -83,6 +110,9 @@ jobs:
           public class MainActivity extends Activity {
               private WebView web;
               private TextToSpeech tts;
+              private ValueCallback<Uri[]> fileCallback;
+              private Uri cameraUri;
+              private File cameraFile;
 
               @Override
               protected void onCreate(Bundle state) {
@@ -92,6 +122,39 @@ jobs:
                   web.getSettings().setJavaScriptEnabled(true);
                   web.getSettings().setDomStorageEnabled(true);
                   web.addJavascriptInterface(new Bridge(), "Android");
+                  web.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                          if (fileCallback != null) fileCallback.onReceiveValue(null);
+                          fileCallback = callback;
+                          try {
+                              Intent picker = new Intent(Intent.ACTION_GET_CONTENT);
+                              picker.addCategory(Intent.CATEGORY_OPENABLE);
+                              picker.setType("image/*");
+                              Intent chooser = Intent.createChooser(picker, "Capture photo or choose image");
+                              Intent camera = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                              if (camera.resolveActivity(getPackageManager()) != null) {
+                                  File dir = new File(getCacheDir(), "images");
+                                  if (!dir.exists() && !dir.mkdirs()) throw new java.io.IOException("Cannot create image cache");
+                                  cameraFile = File.createTempFile("dawa_capture_", ".jpg", dir);
+                                  cameraUri = FileProvider.getUriForFile(MainActivity.this,
+                                      getPackageName() + ".provider", cameraFile);
+                                  camera.putExtra(MediaStore.EXTRA_OUTPUT, cameraUri);
+                                  camera.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                                  chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{camera});
+                              }
+                              startActivityForResult(chooser, 2);
+                              return true;
+                          } catch (Exception e) {
+                              fileCallback = null;
+                              cameraUri = null;
+                              cameraFile = null;
+                              callback.onReceiveValue(null);
+                              Toast.makeText(MainActivity.this, "Could not open camera or photo picker", Toast.LENGTH_LONG).show();
+                              return false;
+                          }
+                      }
+                  });
                   tts = new TextToSpeech(this, status -> {
                       if (status == TextToSpeech.SUCCESS) tts.setLanguage(Locale.US);
                   });
@@ -108,6 +171,7 @@ jobs:
 
               @Override
               protected void onDestroy() {
+                  if (fileCallback != null) { fileCallback.onReceiveValue(null); fileCallback = null; }
                   tts.shutdown();
                   super.onDestroy();
               }
@@ -118,12 +182,37 @@ jobs:
 
               @Override
               protected void onActivityResult(int request, int result, Intent data) {
+                  super.onActivityResult(request, result, data);
+                  if (request == 2) {
+                      if (fileCallback != null) {
+                          Uri[] files = null;
+                          if (result == RESULT_OK) {
+                              if (cameraFile != null && cameraFile.exists() && cameraFile.length() > 0 && cameraUri != null) {
+                                  files = new Uri[]{cameraUri};
+                              } else {
+                                  files = WebChromeClient.FileChooserParams.parseResult(result, data);
+                              }
+                          }
+                          fileCallback.onReceiveValue(files);
+                          fileCallback = null;
+                      }
+                      cameraUri = null;
+                      cameraFile = null;
+                      return;
+                  }
                   if (request != 1 || result != RESULT_OK || data == null) return;
                   ArrayList<String> words = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
                   if (words != null && !words.isEmpty()) js("onSpeech(" + JSONObject.quote(words.get(0)) + ")");
               }
 
               class Bridge {
+                  @JavascriptInterface
+                  public void openUrl(String url) {
+                      if ("https://aistudio.google.com/app/apikey".equals(url)) {
+                          startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                      }
+                  }
+
                   @JavascriptInterface
                   public void listen(final String lang) {
                       runOnUiThread(() -> {
@@ -132,6 +221,8 @@ jobs:
                           i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
                           i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
                           i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak your command");
+                          i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+                          i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
                           try {
                               startActivityForResult(i, 1);
                           } catch (Exception e) {
@@ -186,6 +277,10 @@ jobs:
               }
           }
           END
+      - name: Validate app JavaScript
+        run: |
+          sed -n '/<script>/,/<\/script>/p' index.html | sed '1d;$d' > /tmp/dawa-app.js
+          node --check /tmp/dawa-app.js
       - name: Build
         run: gradle -p android assembleDebug
       - name: Publish APK
