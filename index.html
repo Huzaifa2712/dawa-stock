@@ -616,7 +616,7 @@ $('form').onsubmit=ev=>{ev.preventDefault();
   const snap=JSON.stringify(list);
   if(editing)list=list.map(m=>m.id===editing.id?item:m);else list.push(item);
   if(!store()){list=JSON.parse(snap);return fail(t('fail'))}
-  sec=s;$('q').value='';forget();show('home')};
+  sec=s;navPage='inventory';$('q').value='';forget();show('home')};
 /* Real camera capture. Gemini can read the label when an API key is configured. */
 let photoData=null;
 $('photo').onclick=()=>{$('photoFile').click()};
