@@ -132,19 +132,112 @@ button:active,.tile:active{transform:scale(.97)}
 #recordStatus{text-align:center;margin:2px 0 12px}
 .item-thumb{width:46px;height:46px;object-fit:cover;border-radius:10px;background:#edf1ef;flex:none;margin-inline-start:8px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Dawa Stock refreshed dashboard */
+:root{--g:#168653;--gd:#08623e;--bg:#f6f7f8;--fg:#111b24;--mu:#65717d;--card:#fff;--line:#e5ebe8}
+body{background:var(--bg);font-family:Inter,system-ui,-apple-system,sans-serif;color:var(--fg)}
+main{max-width:620px;padding-bottom:100px}
+.hero{min-height:150px;display:flex;align-items:center;gap:12px;padding:32px 20px 48px;background:radial-gradient(ellipse at 78% 0%,#08754c 0,transparent 48%),linear-gradient(125deg,#064d39,#0b6247);border-radius:0 0 34px 34px;box-shadow:0 8px 22px #063d2a20}
+.brand-mark{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:#17a963;color:white;font-size:31px;box-shadow:0 6px 15px #001b1233}
+.brand-copy{flex:1;min-width:0}.hero h1{font-size:25px;letter-spacing:-.6px}.hero p{margin:2px 0 0;color:#c8e5d8;font-size:14px}
+.hero .lang{width:42px;height:42px;background:#ffffff24;color:white;border-radius:50%;display:grid;place-items:center;font-size:18px}
+.hero .lang select{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:2}
+.hero #up{color:white}
+.pad{padding:0 18px}
+.welcome{display:flex;align-items:center;justify-content:space-between;margin:6px 0 14px}
+.welcome h2{font-size:27px;letter-spacing:-.8px;margin:0}.welcome p{margin:2px 0 0;color:var(--mu)}
+.profile{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#dff3e8;color:#08794b;font-weight:800;font-size:19px}
+.search{margin-top:-28px;min-height:62px;border-radius:20px;padding:7px 12px;background:#fff;border:1px solid #edf0ef;box-shadow:0 8px 25px #142b2112;position:relative;z-index:1}
+.search input{font-size:16px}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 24px}
+.summary-card{display:flex;align-items:center;gap:12px;min-width:0;min-height:94px;padding:14px;border-radius:22px;border:1px solid #d7eee2;background:linear-gradient(135deg,#f2fbf6,#e6f6ee);color:var(--fg);text-align:left}
+.summary-card.expiring{background:linear-gradient(135deg,#fff5f3,#ffebea);border-color:#f7ddda}
+.summary-icon{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:15px;background:#d5f0e1;color:#07814d;font-size:27px;font-weight:900}
+.expiring .summary-icon{background:#ffe0dc;color:#e34d3c}
+.summary-card strong{display:block;font-size:27px;line-height:1.15}.summary-card small{display:block;color:#4c5962;font-size:12px}.summary-card b{margin-left:auto;font-size:27px}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 10px}
+.section-heading h2{font-size:19px;margin:0;letter-spacing:-.3px}
+.section-heading>button{border:0;background:transparent;padding:5px;color:var(--gd);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.tile{min-height:120px;aspect-ratio:auto;width:100%;padding:14px 38px 14px 14px;border-radius:22px;box-shadow:none;border:1px solid #c6ebd8;background:linear-gradient(140deg,#e3f7ed,#c9efdc);position:relative}
+.section-tile:nth-child(2) .tile{background:linear-gradient(140deg,#e4f3ff,#cce7fc);border-color:#b9ddfa}
+.tile i{width:46px;height:46px;border-radius:15px;background:#b5e7ca;color:#087b49}
+.section-tile:nth-child(2) .tile i{background:#b8def8;color:#0966b3}
+.tile .tile-copy span{font-size:16px;font-weight:750}
+.tile small{font-size:12px}
+.section-remove{top:7px;right:7px;width:27px;height:27px;border-radius:50%}
+.newsec{margin:14px 0 18px;min-height:54px;border:1px dashed #91bca9;border-radius:18px;background:transparent;color:var(--gd);font-size:16px;font-weight:700}
+.quick-heading{margin-top:22px}
+.quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.quick-action{min-width:0;min-height:94px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:9px 4px;border-radius:19px;border:1px solid #ccebd8;background:linear-gradient(145deg,#eaf9ef,#d7f2e1);color:#0b5539;font-size:12px;font-weight:700;white-space:normal}
+.quick-action span{font-size:24px;line-height:1.1}
+.qa-low{background:linear-gradient(145deg,#fff5e9,#ffe4d2);border-color:#ffd2b6;color:#a34b12}
+.qa-exp{background:linear-gradient(145deg,#f8efff,#eedcff);border-color:#e4cbff;color:#7434bb}
+.qa-report{background:linear-gradient(145deg,#eaf5ff,#d6ebff);border-color:#c5e1ff;color:#176bb4}
+.recent-heading{margin-top:24px}
+#show{width:auto;max-width:180px;margin:2px 0 10px;padding:8px 12px}
+#list .card{margin-bottom:10px;border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 12px #17252d09}
+#list .head{padding:13px;border-radius:18px}
+#list .nm{font-size:15px;font-weight:750}
+#list .badge{white-space:nowrap}
+#list .item-thumb{width:54px;height:54px}
+.fab{bottom:92px;left:18px;width:58px;height:58px;box-shadow:0 7px 18px #0d553333}
+.fab.ai{right:18px;bottom:92px;left:auto;width:auto;height:54px;padding:0 21px;background:linear-gradient(110deg,#08794c,#0c543e);border-radius:30px;font-size:15px;box-shadow:0 8px 22px #0c5a3d35}
+#home{padding-bottom:22px}
+.bottom-nav{position:fixed;z-index:8;left:50%;bottom:10px;transform:translateX(-50%);width:min(590px,calc(100% - 24px));display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:9px 8px calc(9px + env(safe-area-inset-bottom));border:1px solid #e5ebe8;border-radius:24px;background:#ffffffed;backdrop-filter:blur(16px);box-shadow:0 8px 30px #12281d1c}
+.bottom-nav button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;color:#69747d;padding:5px 2px;font-size:11px;font-weight:650}
+.bottom-nav button span{font-size:22px;line-height:1.2}
+.bottom-nav button.active{color:#08794c}
+.bottom-nav button.active span{font-weight:900}
+#reports .top,#settings .top{justify-content:space-between}
+.expense-total{padding:22px;border-radius:22px;background:linear-gradient(135deg,#07563c,#128657);color:white;box-shadow:0 8px 20px #0b69431e}
+.expense-total small,.expense-total span{display:block;color:#d3f0e0}.expense-total strong{display:block;font-size:32px;margin:5px 0}.expense-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 24px}
+.expense-card{padding:17px;border:1px solid #d7eae0;border-radius:19px;background:#eff9f3}.expense-card.gro-exp{background:#eef6ff;border-color:#d4e7f8}
+.expense-card small,.expense-card span{display:block;color:var(--mu);font-size:12px}.expense-card strong{display:block;font-size:20px;margin:6px 0}
+.expense-form{margin:14px 0;padding:16px;border:1px solid var(--line);border-radius:18px;background:white;box-shadow:0 3px 14px #12281d0b}
+.expense-form h3{margin:0 0 8px}.expense-form .row{margin-top:14px}
+.expense-row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line)}
+.expense-row .expense-info{flex:1;min-width:0}.expense-row strong{display:block}.expense-row small{color:var(--mu)}
+.expense-row .expense-amount{font-weight:800;white-space:nowrap}
+#settings details{border:1px solid var(--line);box-shadow:0 2px 8px #00000008}
+#voice .chat-log{background:#edf4f0}
+#voice .chat-compose{background:var(--bg)}
+#add .pad{padding-bottom:26px}
+section{animation:screen-in .22s ease both}
+@media(max-width:380px){.pad{padding:0 13px}.quick-grid{gap:6px}.quick-action{font-size:11px}.summary-card{gap:8px;padding:10px}.summary-icon{width:36px;height:36px}.welcome h2{font-size:24px}}
+@media(min-width:520px){main{max-width:620px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 <main>
 <section id="home">
-  <div class="hero"><button id="up" hidden aria-label="Back"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><h1 id="title"></h1><span class="lang"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select id="lang" aria-label="Language"><option value="1">Roman</option><option value="0">English</option><option value="2">اردو</option></select></span></div>
+  <div class="hero">
+    <div class="brand-mark">✚</div><div class="brand-copy"><h1 id="title">Dawa Stock</h1><p>Manage • Track • Care</p></div>
+    <button id="up" hidden aria-label="Back">‹</button>
+    <span class="lang"><select id="lang" aria-label="Language"><option value="1">Roman</option><option value="0">English</option><option value="2">اردو</option></select><span>文</span></span>
+  </div>
   <div class="pad">
+    <div class="welcome"><div><h2>Hello, Huzaifa</h2><p>Manage your home stock easily.</p></div><span class="profile">H</span></div>
     <div class="search"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" data-p="search" autocomplete="off"></div>
+    <div class="summary-grid" id="summaryGrid">
+      <div class="summary-card total"><span class="summary-icon">▣</span><div><strong id="totalCount">0</strong><small>Total Items</small></div></div>
+      <button class="summary-card expiring" id="quickExpiry"><span class="summary-icon">!</span><div><strong id="expiryCount">0</strong><small>Expiring Soon</small></div><b>›</b></button>
+    </div>
+    <div class="section-heading" id="sectionsHeading"><h2>▦ &nbsp;Sections</h2><button type="button" id="manageSections">Manage ›</button></div>
     <div class="grid" id="tiles"></div>
     <button class="newsec" id="newSec">＋ <span data-t="newSec"></span></button>
     <form id="secForm" class="row" hidden style="flex-wrap:nowrap"><input id="secName" data-p="secName" maxlength="20" style="min-width:0"><button class="fill" data-t="save"></button><button type="button" id="cancelSec">Cancel</button></form>
-    <select id="show"><option value="all" data-t="all"></option><option value="in" data-t="in"></option><option value="expired" data-t="expired"></option><option value="out" data-t="out"></option></select>
+    <div class="section-heading quick-heading"><h2>⚡ &nbsp;Quick Actions</h2></div>
+    <div class="quick-grid">
+      <button id="quickAdd" class="quick-action qa-add"><span>＋</span>Add Item</button>
+      <button id="quickLow" class="quick-action qa-low"><span>⚠</span>Low Stock</button>
+      <button id="quickExpiry2" class="quick-action qa-exp"><span>▣</span>Expiry Soon</button>
+      <button id="quickReports" class="quick-action qa-report"><span>▥</span>Reports</button>
+    </div>
+    <div class="section-heading recent-heading"><h2>◷ &nbsp;Recent Items</h2><button id="viewAllItems" type="button">View All ›</button></div>
+    <select id="show"><option value="all" data-t="all"></option><option value="in" data-t="in"></option><option value="expired" data-t="expired"></option><option value="out" data-t="out"></option><option value="low">Low Stock</option><option value="expiring">Expiring Soon</option></select>
     <div id="list"></div>
   </div>
-  <button class="fab" id="toAdd" data-l="add">＋</button><button class="fab ai" id="toVoice" data-l="vcmd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg><span>Ask / Command</span></button>
+  <button class="fab" id="toAdd" data-l="add">＋</button><button class="fab ai" id="toVoice" data-l="vcmd">✦ <span>Ask AI</span></button>
 </section>
 <section id="add" hidden>
   <div class="top"><button class="back" aria-label="Back">‹</button><h1 id="formTitle"></h1><button form="form" aria-label="Save">✓</button></div>
@@ -156,16 +249,44 @@ button:active,.tile:active{transform:scale(.97)}
       <label id="lQty"></label><div class="qty"><button type="button" data-d="-1">−</button><input id="qty" inputmode="numeric"><button type="button" data-d="1">+</button></div><label for="unit">Unit / Form</label><select id="unit"></select>
       <details id="more"><summary data-t="more"></summary><label id="lLoose"></label><input id="loose" inputmode="numeric"><label id="lPer"></label><input id="per" inputmode="numeric"><label data-t="info"></label><input id="info" placeholder="500mg / 5 kg"></details>
       <label data-t="expiry"></label><div class="row" style="flex-wrap:nowrap"><select id="month"></select><select id="year"></select></div>
-      <p class="err" id="err"></p>
-      <button class="fill" style="width:100%" data-t="save"></button>
+      <p class="err" id="err"></p><button class="fill" style="width:100%" data-t="save"></button>
     </form>
-    <details><summary>📷 <span data-t="capture"></span></summary><input id="photoFile" type="file" accept="image/*" capture="environment" hidden><img id="photoPreview" class="photo-preview" hidden alt="Captured medicine or grocery photo"><p class="mu center" id="photoStatus">Take a clear photo of the medicine box or grocery label.</p><div class="photo-actions"><button type="button" id="photo">📷 <span data-t="capture"></span></button><button type="button" class="fill" id="analyzePhoto" hidden>Identify with AI</button><button type="button" id="formVoice">🎤 <span data-t="startv"></span></button></div>
-    </details>
+    <details><summary>📷 <span data-t="capture"></span></summary><input id="photoFile" type="file" accept="image/*" capture="environment" hidden><img id="photoPreview" class="photo-preview" hidden alt="Captured medicine or grocery photo"><p class="mu center" id="photoStatus">Take a clear photo of the medicine box or grocery label.</p><div class="photo-actions"><button type="button" id="photo">📷 <span data-t="capture"></span></button><button type="button" class="fill" id="analyzePhoto" hidden>Identify with AI</button><button type="button" id="formVoice">🎤 <span data-t="startv"></span></button></div></details>
     <p class="mu center" data-t="local"></p>
   </div>
 </section>
+<section id="reports" hidden>
+  <div class="top"><button class="back" aria-label="Back">‹</button><h1>Reports & Expenses</h1><span></span></div>
+  <div class="pad">
+    <p class="mu">Your recorded spending, separated by stock category.</p>
+    <div class="expense-total"><small>Total Expenses</small><strong id="expenseTotal">Rs 0</strong><span>All recorded purchases</span></div>
+    <div class="expense-grid">
+      <div class="expense-card med-exp"><small>Medicines</small><strong id="medicineExpense">Rs 0</strong><span id="medicineExpenseCount">0 entries</span></div>
+      <div class="expense-card gro-exp"><small>Groceries</small><strong id="groceryExpense">Rs 0</strong><span id="groceryExpenseCount">0 entries</span></div>
+    </div>
+    <div class="section-heading"><h2>Expense History</h2><button type="button" id="addExpense">＋ Add Expense</button></div>
+    <form id="expenseForm" class="expense-form" hidden>
+      <h3>New Expense</h3>
+      <label for="expenseCategory">Category</label><select id="expenseCategory"><option value="medicine">Medicines</option><option value="grocery">Groceries</option></select>
+      <label for="expenseAmount">Amount (PKR)</label><input id="expenseAmount" type="number" min="1" step="1" inputmode="decimal" placeholder="e.g. 1500" required>
+      <label for="expenseDate">Date</label><input id="expenseDate" type="date" required>
+      <label for="expenseNote">Details (optional)</label><input id="expenseNote" maxlength="100" placeholder="e.g. Monthly medicine purchase">
+      <div class="row"><button type="submit" class="fill">Save Expense</button><button type="button" id="cancelExpense">Cancel</button></div>
+      <p class="err" id="expenseError"></p>
+    </form>
+    <div id="expenseList"></div>
+  </div>
+</section>
+<section id="settings" hidden>
+  <div class="top"><button class="back" aria-label="Back">‹</button><h1>Settings</h1><span></span></div>
+  <div class="pad">
+    <h2>Language</h2><select id="settingsLang"><option value="1">Roman Urdu</option><option value="0">English</option><option value="2">Urdu</option></select>
+    <details id="setup"><summary data-t="setup">AI setup</summary><p class="mu" data-t="keyinfo"></p><button type="button" id="getKey">1. Get free Gemini API key</button><label for="key">2. Paste your API key here</label><div class="row key-entry"><input id="key" type="password" autocomplete="off" aria-label="Gemini API key" placeholder="Paste Gemini API key"><button type="button" id="toggleKey">Show</button></div><div class="row" style="margin-top:8px"><button class="fill" id="saveKey" data-t="save"></button><button type="button" id="testKey">Test connection</button><button id="removeKey" data-t="remove"></button></div><p class="mu" id="keyState"></p></details>
+    <p class="mu">Your stock and expense records are stored locally on this device.</p>
+  </div>
+</section>
 <section id="voice" hidden>
-  <div class="top"><button class="back" aria-label="Back">‹</button><h1 data-t="assist"></h1></div>
+  <div class="top"><button class="back" aria-label="Back">‹</button><h1 data-t="assist"></h1><button id="openSettings" type="button">⚙</button></div>
   <div class="pad">
     <div id="chatLog" class="chat-log" aria-live="polite"><div class="chat-bubble assistant">Assalam-o-Alaikum! Stock, expiry, quantity ya shopping list ke bare mein poochhein.</div></div>
     <p class="mu" id="heard"></p><div class="mu" id="reply" aria-live="polite"></div>
@@ -173,17 +294,19 @@ button:active,.tile:active{transform:scale(.97)}
     <button id="undo" hidden data-t="undo"></button>
     <form id="cmd" class="chat-compose"><button type="button" class="record-btn" id="mic" aria-label="Record voice message">🎙</button><input id="text" data-p="type" autocomplete="off" style="min-width:0"><button class="fill" id="send" aria-label="Send message">➤</button></form><p class="mu" id="recordStatus">Mic dabayein, bolen, phir dobara dabakar send karein.</p>
     <p class="mu" data-t="tip"></p>
-    <details id="setup"><summary data-t="setup">Connect AI (Gemini)</summary><p class="mu" data-t="keyinfo"></p><button type="button" id="getKey">1. Get free Gemini API key</button><label for="key">2. Paste your API key here</label><div class="row key-entry"><input id="key" type="password" autocomplete="off" aria-label="Gemini API key" placeholder="Paste Gemini API key"><button type="button" id="toggleKey">Show</button></div><div class="row" style="margin-top:8px"><button class="fill" id="saveKey" data-t="save"></button><button type="button" id="testKey">Test connection</button><button id="removeKey" data-t="remove"></button></div><p class="mu" id="keyState"></p></details>
   </div>
 </section>
 </main>
+<nav class="bottom-nav" id="bottomNav">
+  <button class="active" data-nav="home"><span>⌂</span>Home</button><button data-nav="inventory"><span>▣</span>Inventory</button><button data-nav="reports"><span>▥</span>Reports</button><button data-nav="settings"><span>⚙</span>Settings</button>
+</nav>
 <script>
 /* [English, Roman Urdu, Urdu] */
 const T={
-app:['Stock Manager','Stock Manager','سٹاک مینیجر'],newSec:['New section','New section','نیا سیکشن'],secName:['Section name','Section ka naam','حصے کا نام'],items:['items','cheezein','چیزیں'],more:['More details','Mazeed tafseel','مزید تفصیل'],soon:['Use soon','Jaldi istemal karein','جلد استعمال کریں'],
+app:['Dawa Stock','Dawa Stock','ڈاوا اسٹاک'],newSec:['New section','New section','نیا سیکشن'],secName:['Section name','Section ka naam','حصے کا نام'],items:['items','cheezein','چیزیں'],more:['More details','Mazeed tafseel','مزید تفصیل'],soon:['Use soon','Jaldi istemal karein','جلد استعمال کریں'],
 hello:['Assalam-o-Alaikum, Huzaifa','Assalam-o-Alaikum, Huzaifa','السلام علیکم، حذیفہ'],
 stockAt:['Saved on phone • Stock at','Phone mein save • Stock','فون میں محفوظ • سٹاک'],
-search:['Is it at home?','Ghar mein hai?','گھر میں ہے؟ تلاش کریں'],
+search:['Search medicines, groceries, or sections...','Dawai, rashan ya section search karein...','ادویات، راشن یا سیکشن تلاش کریں'],
 meds:['Meds','Meds','ادویات'],groc:['Groceries','Groceries','راشن'],
 medStock:['Medicine Stock','Medicine Stock','ادویات کا سٹاک'],grStock:['Grocery Stock','Ration Stock','راشن کا سٹاک'],
 all:['All','Sab','سب'],in:['At home','Ghar mein hai','گھر میں ہے'],expired:['Expired','Expire ho gaya','میعاد ختم'],out:['Finished','Khatam','ختم'],
@@ -216,8 +339,9 @@ const $=id=>document.getElementById(id);
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
 const DEF=[{id:'grocery'},{id:'medicine'}];
-let secs=DEF, L=+(get('dawa_lang')??1), list=[], sec=null, filter='all', openId=null, confirmId=null, before=null, onYes=null, onNo=null, history=[], busy=false, editing=null, voiceMode='cmd', screen='home';
+let secs=DEF, L=+(get('dawa_lang')??1), list=[], expenses=[], sec=null, filter='all', openId=null, confirmId=null, before=null, onYes=null, onNo=null, history=[], busy=false, editing=null, voiceMode='cmd', screen='home', navPage='home';
 try{list=JSON.parse(get(KEY))||[]}catch(e){}
+try{expenses=JSON.parse(get('dawa_expenses_v1'))||[]}catch(e){}
 list.forEach(m=>m.section=m.section||'medicine');
 try{secs=JSON.parse(get('dawa_sections'))||DEF}catch(e){}
 const secName=id=>id==='medicine'?t('meds'):id==='grocery'?t('groc'):(secs.find(x=>x.id===id)||{}).name||id;
@@ -262,26 +386,30 @@ function deleteSection(id){
   render();
 }
 function render(){
-  const q=$('q').value.trim().toLowerCase(),home=!sec;
+  const q=$('q').value.trim().toLowerCase(),home=!sec,showSections=home&&navPage==='home'&&!q;
   $('home').classList.toggle('in-section',!home);
   if(window.__lastSectionView!==(sec||'')){$('list').classList.remove('section-transition');void $('list').offsetWidth;$('list').classList.add('section-transition');window.__lastSectionView=sec||'';}
-  $('title').textContent=home?t('app'):secName(sec);$('up').hidden=home;$('show').hidden=home;
-  $('tiles').hidden=$('newSec').hidden=!home||!!q;if(!home||q)$('secForm').hidden=true;
+  $('title').textContent=home?(navPage==='inventory'?'Inventory':t('app')):secName(sec);$('up').hidden=home;$('show').hidden=!(home&&navPage==='inventory')&&!(!home);
+  $('tiles').hidden=$('newSec').hidden=!showSections;$('sectionsHeading').hidden=!showSections;$('summaryGrid').hidden=!showSections;document.querySelector('.quick-heading').hidden=!showSections;document.querySelector('.quick-grid').hidden=!showSections;document.querySelector('.recent-heading').hidden=!showSections;if(!showSections)$('secForm').hidden=true;
   const tiles=$('tiles');tiles.textContent='';
-  secs.forEach((x,i)=>{const wrap=el('div',null,'section-tile'),b=btn('',()=>{sec=x.id;filter='all';$('show').value='all';openId=null;render()},'tile'),ic=el('i'),copy=el('div',null,'tile-copy');
+  secs.forEach((x,i)=>{const wrap=el('div',null,'section-tile'),b=btn('',()=>{sec=x.id;navPage='inventory';filter='all';$('show').value='all';openId=null;render()},'tile'),ic=el('i'),copy=el('div',null,'tile-copy');
     ic.style.setProperty('--c',COLORS[i%6]);if(ICON[x.id])ic.innerHTML=ICON[x.id];else ic.textContent=secName(x.id)[0].toUpperCase();
     copy.append(el('span',secName(x.id)),el('small',list.filter(m=>m.section===x.id).length+' '+t('items')));b.append(ic,copy);wrap.append(b);
     if(secs.length>1)wrap.append(btn('×',()=>deleteSection(x.id),'section-remove','Delete section '+secName(x.id)));
     tiles.append(wrap)});
+  $('totalCount').textContent=list.length;
+  $('expiryCount').textContent=list.filter(m=>m.year&&days(m)>=0&&days(m)<=60).length;
   const box=$('list');box.textContent='';
-  if(home&&!q)return;
   if(sec==='grocery'&&!q){
     const need=['Mirch Powder','Sabit Mirch','Sabun','Toothpaste','Surf'].filter(n=>!list.some(m=>m.section==='grocery'&&m.name.toLowerCase()===n.toLowerCase()));
     if(need.length){const c=el('div',null,'chips');need.forEach(n=>c.append(btn('+ '+n,()=>openForm(null,n))));box.append(c)}
   }
   const mine=list.filter(m=>home||m.section===sec);
-  const shown=mine.filter(m=>searchMatches(m,q)&&(home||filter==='all'||state(m)===filter)).sort((a,b)=>a.name.localeCompare(b.name));
-  if(!shown.length)return box.append(el('p',t(q||mine.length?'none':'empty'),'mu center'));
+  let shown=mine.filter(m=>searchMatches(m,q)&&(filter==='all'||(filter==='low'?((m.qty||0)<=2&&(m.qty||m.loose)):filter==='expiring'?(m.year&&days(m)>=0&&days(m)<=60):state(m)===filter))).sort((a,b)=>a.name.localeCompare(b.name));
+  if(home&&navPage==='home'&&!q)shown=shown.slice().sort((a,b)=>String(b.id).localeCompare(String(a.id))).slice(0,4);
+  if(home&&navPage==='home'&&!q){const h=el('h2','Recent Items');h.className='list-caption';box.append(h)}
+  if(home&&navPage==='inventory'&&!q){const h=el('h2','All Inventory');h.className='list-caption';box.append(h)}
+  if(!shown.length){box.append(el('p',t(q||mine.length?'none':'empty'),'mu center'));return}
   for(const m of shown){
     const [legacyU,u]=units(m.section),U=m.unit||legacyU,d=days(m),st=state(m),open=openId===m.id;
     const card=el('div',null,'card '+st);
@@ -303,16 +431,33 @@ function render(){
     box.append(card);
   }
 }
+
+function money(v){return 'Rs '+Math.round(Number(v)||0).toLocaleString('en-PK')}
+function renderExpenses(){
+  const med=expenses.filter(x=>x.category==='medicine'),gro=expenses.filter(x=>x.category==='grocery');
+  const sum=a=>a.reduce((n,x)=>n+(Number(x.amount)||0),0);
+  $('expenseTotal').textContent=money(sum(expenses));$('medicineExpense').textContent=money(sum(med));$('groceryExpense').textContent=money(sum(gro));
+  $('medicineExpenseCount').textContent=med.length+' entries';$('groceryExpenseCount').textContent=gro.length+' entries';
+  const box=$('expenseList');box.textContent='';
+  if(!expenses.length){box.append(el('p','No expenses recorded yet. Tap Add Expense to start.','mu center'));return}
+  expenses.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.id).localeCompare(String(a.id))).forEach(x=>{
+    const row=el('div',null,'expense-row'),info=el('div',null,'expense-info');
+    info.append(el('strong',x.note||(x.category==='medicine'?'Medicine purchase':'Grocery purchase')),el('small',(x.category==='medicine'?'Medicines':'Groceries')+' • '+(x.date||'')));
+    row.append(info,el('span',money(x.amount),'expense-amount'),btn('×',()=>{if(!confirm('Delete this expense entry?'))return;const old=expenses;expenses=expenses.filter(y=>y.id!==x.id);if(!put('dawa_expenses_v1',JSON.stringify(expenses))){expenses=old;alert('Could not delete expense.');return}renderExpenses()},'section-remove','Delete expense'));
+    box.append(row);
+  });
+}
+
 function lang(){
-  document.documentElement.dir=L===2?'rtl':'ltr';$('lang').value=L;
+  document.documentElement.dir=L===2?'rtl':'ltr';$('lang').value=L;$('settingsLang').value=L;
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   document.querySelectorAll('[data-l]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.l)));
   document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=t(e.dataset.p));
   $('keyState').textContent=t(get(KEYSLOT)?'saved':'nokey');$('reply').textContent=t('ask');
   labels();render();
 }
-function show(id){screen=id;confirmId=null;['home','add','voice'].forEach(s=>$(s).hidden=s!==id);document.body.dataset.screen=id;scrollTo(0,0);render()}
-window.goBack=()=>{if(screen!=='home'){show('home');return true}if(sec){sec=null;$('q').value='';render();return true}return false};
+function show(id){screen=id;confirmId=null;['home','add','voice','reports','settings'].forEach(s=>$(s).hidden=s!==id);document.body.dataset.screen=id;$('bottomNav').hidden=['add','voice'].includes(id);document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===(id==='home'?navPage:id)));if(id==='reports')renderExpenses();if(id==='settings'){$('settingsLang').value=L;$('keyState').textContent=t(get(KEYSLOT)?'saved':'nokey')}scrollTo(0,0);render()}
+window.goBack=()=>{if(screen!=='home'){show('home');return true}if(sec){sec=null;navPage='home';$('q').value='';render();return true}if(navPage!=='home'){navPage='home';render();return true}return false};
 function say(text){$('reply').textContent=text;window.Android?.speak(text,L===0?'en':'ur')}
 function addChat(role,message){const log=$('chatLog'),bubble=el('div',message,'chat-bubble '+role);log.append(bubble);log.scrollTop=log.scrollHeight}
 function showActionResult(out,command){const r=apply(Array.isArray(out.actions)?out.actions:[]),reply=r.err?t(r.err):String(out.reply||t('done'));history.push({user:command,assistant:reply});addChat('assistant',reply);if(r.dels?.length)confirmAsk(t('delQ',r.dels.map(m=>m.name).join(', ')),()=>{before=JSON.stringify(list);list=list.filter(m=>!r.dels.includes(m));store();$('undo').hidden=false;say(t('done'));addChat('assistant',t('done'))},()=>say(t('ask')));else say(reply);render()}
@@ -427,7 +572,7 @@ async function run(command){
   if(busy||!command)return;
   endConfirm();$('heard').textContent='';$('reply').textContent='';addChat('user',command);
   if(localCommand(command)){addChat('assistant',$('reply').textContent||t('done'));return}
-  if(!get(KEYSLOT)||!window.Android){$('setup').open=true;say(t('nokey'));addChat('assistant',t('nokey'));return}
+  if(!get(KEYSLOT)||!window.Android){show('settings');$('setup').open=true;say(t('nokey'));return}
   busy=true;$('send').disabled=$('mic').disabled=true;$('reply').textContent=t('think');
   try{
     const out=await ai(prompt(command)),r=apply(Array.isArray(out.actions)?out.actions:[]);
@@ -471,7 +616,7 @@ $('form').onsubmit=ev=>{ev.preventDefault();
   const snap=JSON.stringify(list);
   if(editing)list=list.map(m=>m.id===editing.id?item:m);else list.push(item);
   if(!store()){list=JSON.parse(snap);return fail(t('fail'))}
-  sec=s;$('q').value='';forget();show('home')};
+  sec=s;navPage='inventory';$('q').value='';forget();show('home')};
 /* Real camera capture. Gemini can read the label when an API key is configured. */
 let photoData=null;
 $('photo').onclick=()=>{$('photoFile').click()};
@@ -485,6 +630,14 @@ document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('home'));
 $('q').oninput=render;
 $('show').onchange=()=>{filter=$('show').value;render()};
 $('up').onclick=()=>goBack();
+$('manageSections').onclick=()=>{$('newSec').scrollIntoView({behavior:'smooth',block:'center'});$('newSec').focus()};
+$('viewAllItems').onclick=()=>{navPage='inventory';sec=null;filter='all';$('show').value='all';render();scrollTo(0,0)};
+$('quickAdd').onclick=()=>openForm();$('quickLow').onclick=()=>{navPage='inventory';sec=null;filter='low';$('show').value='low';render()};
+$('quickExpiry').onclick=$('quickExpiry2').onclick=()=>{navPage='inventory';sec=null;filter='expiring';$('show').value='expiring';render()};
+$('quickReports').onclick=()=>show('reports');
+document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const p=b.dataset.nav;if(p==='home'){sec=null;navPage='home';filter='all';show('home')}else if(p==='inventory'){sec=null;navPage='inventory';filter='all';$('show').value='all';show('home')}else show(p)});
+$('settingsLang').onchange=()=>{$('lang').value=$('settingsLang').value;$('lang').dispatchEvent(new Event('change'))};
+$('openSettings').onclick=()=>show('settings');
 $('newSec').onclick=()=>{$('secForm').hidden=false;$('secName').value='';};
 $('cancelSec').onclick=()=>{$('secForm').reset();$('secForm').hidden=true};
 $('secName').addEventListener('keydown',e=>{if(e.key==='Escape'){$('secForm').reset();$('secForm').hidden=true}});
@@ -494,6 +647,12 @@ $('secForm').onsubmit=e=>{e.preventDefault();const name=$('secName').value.trim(
 $('cmd').onsubmit=e=>{e.preventDefault();run($('text').value.trim())};
 $('undo').onclick=()=>{if(!before)return;list=JSON.parse(before);store();forget();endConfirm();say(t('done'));render()};
 $('lang').onchange=()=>{L=+$('lang').value;put('dawa_lang',L);lang()};
+$('addExpense').onclick=()=>{$('expenseForm').hidden=false;$('expenseDate').value=new Date().toISOString().slice(0,10);$('expenseAmount').focus()};
+$('cancelExpense').onclick=()=>{$('expenseForm').reset();$('expenseForm').hidden=true;$('expenseError').textContent=''};
+$('expenseForm').onsubmit=e=>{e.preventDefault();const amount=Number($('expenseAmount').value);if(!Number.isFinite(amount)||amount<=0){$('expenseError').textContent='Enter a valid amount.';return}const entry={id:Date.now()+'',category:$('expenseCategory').value,amount,date:$('expenseDate').value||new Date().toISOString().slice(0,10),note:$('expenseNote').value.trim()};const old=expenses;expenses=[...expenses,entry];if(!put('dawa_expenses_v1',JSON.stringify(expenses))){expenses=old;$('expenseError').textContent='Could not save. Check phone storage.';return}$('expenseForm').reset();$('expenseForm').hidden=true;renderExpenses()};
+$('addExpense').onclick=()=>{$('expenseForm').hidden=false;$('expenseDate').value=new Date().toISOString().slice(0,10);$('expenseAmount').focus()};
+$('cancelExpense').onclick=()=>{$('expenseForm').reset();$('expenseForm').hidden=true;$('expenseError').textContent=''};
+$('expenseForm').onsubmit=e=>{e.preventDefault();const amount=Number($('expenseAmount').value);if(!Number.isFinite(amount)||amount<=0){$('expenseError').textContent='Enter a valid amount.';return}const entry={id:Date.now()+'',category:$('expenseCategory').value,amount,date:$('expenseDate').value||new Date().toISOString().slice(0,10),note:$('expenseNote').value.trim()};const old=expenses;expenses=[...expenses,entry];if(!put('dawa_expenses_v1',JSON.stringify(expenses))){expenses=old;$('expenseError').textContent='Could not save. Check phone storage.';return}$('expenseForm').reset();$('expenseForm').hidden=true;renderExpenses()};
 $('saveKey').onclick=()=>{const k=$('key').value.trim();if(!k){$('keyState').textContent='Paste your Gemini API key first.';return}if(put(KEYSLOT,k)){$('key').value='';$('keyState').textContent=t('saved')}else $('keyState').textContent='Could not save the key on this device.'};
 $('toggleKey').onclick=()=>{const visible=$('key').type==='password';$('key').type=visible?'text':'password';$('toggleKey').textContent=visible?'Hide':'Show'};
 $('testKey').onclick=async()=>{const k=$('key').value.trim();if(k&&!put(KEYSLOT,k)){$('keyState').textContent='Could not save the key.';return}if(!get(KEYSLOT)){$('keyState').textContent='Paste and save your Gemini API key first.';return}const b=$('testKey');b.disabled=true;$('keyState').textContent='Testing Gemini connection…';try{const out=await ai('Return JSON only: {"ok":true,"reply":"Connected"}');$('keyState').textContent=out.ok?'Gemini connected successfully.':'Gemini replied, but the test response was unexpected.'}catch(e){$('keyState').textContent='Connection failed: '+e.message}finally{b.disabled=false}};
