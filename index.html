@@ -234,7 +234,7 @@ section{animation:screen-in .22s ease both}
       <button id="quickReports" class="quick-action qa-report"><span>▥</span>Reports</button>
     </div>
     <div class="section-heading recent-heading"><h2>◷ &nbsp;Recent Items</h2><button id="viewAllItems" type="button">View All ›</button></div>
-    <select id="show"><option value="all" data-t="all"></option><option value="in" data-t="in"></option><option value="expired" data-t="expired"></option><option value="out" data-t="out"></option></select>
+    <select id="show"><option value="all" data-t="all"></option><option value="in" data-t="in"></option><option value="expired" data-t="expired"></option><option value="out" data-t="out"></option><option value="low">Low Stock</option><option value="expiring">Expiring Soon</option></select>
     <div id="list"></div>
   </div>
   <button class="fab" id="toAdd" data-l="add">＋</button><button class="fab ai" id="toVoice" data-l="vcmd">✦ <span>Ask AI</span></button>
@@ -303,10 +303,10 @@ section{animation:screen-in .22s ease both}
 <script>
 /* [English, Roman Urdu, Urdu] */
 const T={
-app:['Stock Manager','Stock Manager','سٹاک مینیجر'],newSec:['New section','New section','نیا سیکشن'],secName:['Section name','Section ka naam','حصے کا نام'],items:['items','cheezein','چیزیں'],more:['More details','Mazeed tafseel','مزید تفصیل'],soon:['Use soon','Jaldi istemal karein','جلد استعمال کریں'],
+app:['Dawa Stock','Dawa Stock','ڈاوا اسٹاک'],newSec:['New section','New section','نیا سیکشن'],secName:['Section name','Section ka naam','حصے کا نام'],items:['items','cheezein','چیزیں'],more:['More details','Mazeed tafseel','مزید تفصیل'],soon:['Use soon','Jaldi istemal karein','جلد استعمال کریں'],
 hello:['Assalam-o-Alaikum, Huzaifa','Assalam-o-Alaikum, Huzaifa','السلام علیکم، حذیفہ'],
 stockAt:['Saved on phone • Stock at','Phone mein save • Stock','فون میں محفوظ • سٹاک'],
-search:['Is it at home?','Ghar mein hai?','گھر میں ہے؟ تلاش کریں'],
+search:['Search medicines, groceries, or sections...','Dawai, rashan ya section search karein...','ادویات، راشن یا سیکشن تلاش کریں'],
 meds:['Meds','Meds','ادویات'],groc:['Groceries','Groceries','راشن'],
 medStock:['Medicine Stock','Medicine Stock','ادویات کا سٹاک'],grStock:['Grocery Stock','Ration Stock','راشن کا سٹاک'],
 all:['All','Sab','سب'],in:['At home','Ghar mein hai','گھر میں ہے'],expired:['Expired','Expire ho gaya','میعاد ختم'],out:['Finished','Khatam','ختم'],
@@ -443,7 +443,7 @@ function renderExpenses(){
   expenses.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.id).localeCompare(String(a.id))).forEach(x=>{
     const row=el('div',null,'expense-row'),info=el('div',null,'expense-info');
     info.append(el('strong',x.note||(x.category==='medicine'?'Medicine purchase':'Grocery purchase')),el('small',(x.category==='medicine'?'Medicines':'Groceries')+' • '+(x.date||'')));
-    row.append(info,el('span',money(x.amount),'expense-amount'),btn('×',()=>{if(!confirm('Delete this expense entry?'))return;expenses=expenses.filter(y=>y.id!==x.id);put('dawa_expenses_v1',JSON.stringify(expenses));renderExpenses()},'section-remove','Delete expense'));
+    row.append(info,el('span',money(x.amount),'expense-amount'),btn('×',()=>{if(!confirm('Delete this expense entry?'))return;const old=expenses;expenses=expenses.filter(y=>y.id!==x.id);if(!put('dawa_expenses_v1',JSON.stringify(expenses))){expenses=old;alert('Could not delete expense.');return}renderExpenses()},'section-remove','Delete expense'));
     box.append(row);
   });
 }
@@ -572,7 +572,7 @@ async function run(command){
   if(busy||!command)return;
   endConfirm();$('heard').textContent='';$('reply').textContent='';addChat('user',command);
   if(localCommand(command)){addChat('assistant',$('reply').textContent||t('done'));return}
-  if(!get(KEYSLOT)||!window.Android){$('setup').open=true;say(t('nokey'));addChat('assistant',t('nokey'));return}
+  if(!get(KEYSLOT)||!window.Android){show('settings');$('setup').open=true;say(t('nokey'));return}
   busy=true;$('send').disabled=$('mic').disabled=true;$('reply').textContent=t('think');
   try{
     const out=await ai(prompt(command)),r=apply(Array.isArray(out.actions)?out.actions:[]);
@@ -632,8 +632,8 @@ $('show').onchange=()=>{filter=$('show').value;render()};
 $('up').onclick=()=>goBack();
 $('manageSections').onclick=()=>{$('newSec').scrollIntoView({behavior:'smooth',block:'center'});$('newSec').focus()};
 $('viewAllItems').onclick=()=>{navPage='inventory';sec=null;filter='all';$('show').value='all';render();scrollTo(0,0)};
-$('quickAdd').onclick=()=>openForm();$('quickLow').onclick=()=>{navPage='inventory';sec=null;filter='low';render()};
-$('quickExpiry').onclick=$('quickExpiry2').onclick=()=>{navPage='inventory';sec=null;filter='expiring';render()};
+$('quickAdd').onclick=()=>openForm();$('quickLow').onclick=()=>{navPage='inventory';sec=null;filter='low';$('show').value='low';render()};
+$('quickExpiry').onclick=$('quickExpiry2').onclick=()=>{navPage='inventory';sec=null;filter='expiring';$('show').value='expiring';render()};
 $('quickReports').onclick=()=>show('reports');
 document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const p=b.dataset.nav;if(p==='home'){sec=null;navPage='home';filter='all';show('home')}else if(p==='inventory'){sec=null;navPage='inventory';filter='all';$('show').value='all';show('home')}else show(p)});
 $('settingsLang').onchange=()=>{$('lang').value=$('settingsLang').value;$('lang').dispatchEvent(new Event('change'))};
